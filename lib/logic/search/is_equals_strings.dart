@@ -46,7 +46,7 @@ double isEqualsString(
 }
 
 
-double _isEqualsStrings(String target, String query, {double min = 0.7}) {
+double _isEqualsStrings(String target, String query) {
   if (query.isEmpty || target.isEmpty) return 0.0;
   if (target.startsWith(query)) return 1.1;
 

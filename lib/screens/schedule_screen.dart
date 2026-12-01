@@ -86,7 +86,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                           }
                           final dates = value.object.groupedLessons.keys.toList();
                           final lessons = value.object.groupedLessons.values.toList();
-                          final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 50.0 : 0.0) + (showType == ShowType.singleDay ? 60.0 : 0.0);
+                          final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
                           double currentSize;
                           return SingleChildScrollView(
                             padding: EdgeInsets.fromLTRB(0, topPadding, 0, 94),

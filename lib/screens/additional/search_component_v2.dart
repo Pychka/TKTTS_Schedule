@@ -3,7 +3,6 @@ import 'package:tktts_schedule/logic/search/is_equals_strings.dart';
 import 'package:tktts_schedule/logic/search/split_and_clean.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
-import 'package:tktts_schedule/screens/additional/schedule_share_screen.dart';
 import 'package:tktts_schedule/screens/additional/share_button.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';

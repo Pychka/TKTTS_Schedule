@@ -26,9 +26,9 @@ class LessonCard extends StatelessWidget {
       child: Card(
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         clipBehavior: Clip.antiAlias,
-        color: isCurrent ? const Color.fromARGB(255, 156, 207, 255) : Colors.transparent,
+        color: isCurrent ? const Color(0xFF9CCFFF) : Colors.transparent,
         child: InkWell(
           onTap: () {},
           splashColor: const Color.fromARGB(122, 162, 209, 255),

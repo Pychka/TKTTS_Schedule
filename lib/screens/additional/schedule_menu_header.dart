@@ -56,9 +56,11 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                     if(showType == ShowType.singleDay && dates.isNotEmpty) ...[
                       Divider(
                         color: Color(0xFFFFFFFF),
+                        thickness: 0.8,
+                        height: 1.6,
                       ),
                       Padding(
-                        padding: EdgeInsetsGeometry.only(bottom: 10),
+                        padding: EdgeInsetsGeometry.only(bottom: 1),
                         child: WheelPickerV2<DateTime>(
                           key: ValueKey(date),
                           initialValue: date ?? model.object.groupedRawLessons.keys.first,
@@ -75,9 +77,11 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                     if(model.receiptType == ReceiptType.db) ...[
                       Divider(
                         color: Color(0xFFFFFFFF),
+                        thickness: 0.8,
+                        height: 1.6,
                       ),
                       Padding(
-                        padding: EdgeInsetsGeometry.only(bottom: 10),
+                        padding: EdgeInsetsGeometry.symmetric(vertical: 4),
                         child: Text(
                           'Расписание актуально с ${DateFormat('dd.MM.yyyy HH:mm').format(model.object.scheduleObject.updatedAt)}',
                           style: TextStyle(

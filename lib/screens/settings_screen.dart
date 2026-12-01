@@ -14,21 +14,6 @@ class SettingsScreen extends StatefulWidget{
 }
 
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
-  final buttonStyle = ElevatedButton.styleFrom(
-    foregroundColor: Colors.white,
-    backgroundColor: Color.fromARGB(255, 75, 168, 255),
-    padding: EdgeInsets.symmetric(vertical: 7, horizontal: 10),
-    elevation: 3, 
-    shadowColor: Colors.black.withValues(alpha: 0.5),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(10)),
-    ),
-  ); 
-  final textStyle = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.bold
-  );
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
