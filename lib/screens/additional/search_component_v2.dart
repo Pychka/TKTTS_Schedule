@@ -3,6 +3,8 @@ import 'package:tktts_schedule/logic/search/is_equals_strings.dart';
 import 'package:tktts_schedule/logic/search/split_and_clean.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
+import 'package:tktts_schedule/screens/additional/schedule_share_screen.dart';
+import 'package:tktts_schedule/screens/additional/share_button.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 
@@ -84,6 +86,8 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
       ),
+      highlightColor: const Color.fromARGB(255, 44, 171, 255),
+      fixedSize: Size.square(45),
       padding: const EdgeInsets.all(6),
     );
 
@@ -91,9 +95,9 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6),
+          padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
           child: Row(
-            spacing: 0,
+            spacing: 5,
             children: [
               Expanded(
                 child: TextField(
@@ -146,6 +150,13 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                     },
                   ),
                 ],
+              ValueListenableBuilder(
+                valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
+                builder:(context, value, child){
+                  if(value == null) return SizedBox.shrink();
+                  return shareButton(context);
+                }
+              ),
               Theme(
                 data: Theme.of(context).copyWith(
                   splashColor: const Color.fromARGB(183, 133, 167, 199),
@@ -203,6 +214,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
         AnimatedSize(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
+          alignment: Alignment.topCenter, 
           child: widget.isExpanded
             ? Column(
                 mainAxisSize: MainAxisSize.min,
