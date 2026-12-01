@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tktts_schedule/screens/additional/lesson_card.dart';
+import 'package:tktts_schedule/screens/additional/share_button.dart';
+import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
+import 'package:tktts_schedule/ui_models/show_type.dart';
 
 class DayCard extends StatelessWidget {
   final DateTime date;
@@ -29,21 +32,60 @@ class DayCard extends StatelessWidget {
       width: cardWidth,
       child: Card(
         color: const Color(0xFFE5F1FD),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         margin: EdgeInsets.zero,
         elevation: 0,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 0, 0),
-              child: Text(
-                '${rawDay[0].toUpperCase()}${rawDay.substring(1)}',
-                style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w400),
-              ),
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                SessionInfo.instance.scheduleService.showTypeNotifier,
+                SessionInfo.instance.scheduleService.selectedDateNotifier,
+              ]),
+              builder: (context, child) {
+                final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
+                final selectedDate = SessionInfo.instance.scheduleService.selectedDateNotifier.value;
+                if (showType != ShowType.singleDay) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 6, 5, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${rawDay[0].toUpperCase()}${rawDay.substring(1)}',
+                                style: const TextStyle(
+                                  fontSize: 25,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                            ValueListenableBuilder(
+                              valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
+                              builder:(context, value, child){
+                                if(value == null) return SizedBox.shrink();
+                                return shareButton(
+                                  context,
+                                  from: showType == ShowType.all ? null : showType == ShowType.today ? DateUtils.dateOnly(DateTime.now()) : selectedDate,
+                                  singleDay: showType == ShowType.today
+                                );
+                              }
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(
+                        color: Colors.blueGrey,
+                      ),
+                    ],
+                  );
+                }
+                return const SizedBox.shrink();
+              },
             ),
-            const Divider(),
             Wrap(
               spacing: 15.0,
               runSpacing: 10.0,
