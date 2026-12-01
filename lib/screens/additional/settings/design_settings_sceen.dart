@@ -37,6 +37,7 @@ class _DesignSettingsSceenState extends State<DesignSettingsSceen> with WidgetsB
               currentValue = val;
               SessionInfo.instance.appSettings.bottomNavContentAligmentValue = val;
             },
+            fontSize: 18,
             labelBuilder: (val) => switch(val){
               MainAxisAlignment.center => "По центру",
               MainAxisAlignment.start => "С лева",

@@ -26,13 +26,14 @@ class WheelPickerV2<T> extends StatefulWidget {
 }
 
 class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
-  late final List<GlobalKey> _itemKeys = List.generate(widget.values.length, (_) => GlobalKey());
+  late List<GlobalKey> _itemKeys;
   late T selectedValue;
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _itemKeys = List.generate(widget.values.length, (_) => GlobalKey());
     selectedValue = widget.values.contains(widget.initialValue)
         ? widget.initialValue
         : widget.values.first;
@@ -40,6 +41,19 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToSelected(animate: false);
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant WheelPickerV2<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.values.length != widget.values.length) {
+      _itemKeys = List.generate(widget.values.length, (_) => GlobalKey());
+    }
+    if (widget.values.isNotEmpty && !widget.values.contains(selectedValue)) {
+      selectedValue = widget.values.contains(widget.initialValue)
+          ? widget.initialValue
+          : widget.values.first;
+    }
   }
 
   void _scrollToSelected({bool animate = true}) {
@@ -50,7 +64,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
     if (itemContext != null) {
       Scrollable.ensureVisible(
         itemContext,
-        alignment: 0.5, // Центрируем выбранный элемент
+        alignment: 0.5,
         duration: animate ? const Duration(milliseconds: 250) : Duration.zero,
         curve: Curves.easeOut,
       );
@@ -60,7 +74,6 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 44,
       width: double.infinity,
       child: ScrollConfiguration(
         behavior: const MaterialScrollBehavior().copyWith(
@@ -97,7 +110,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
                       _scrollToSelected();
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.fromLTRB(10, 5, 10, 7.5),
                       child: Text(
                         widget.labelBuilder(value),
                         style: TextStyle(

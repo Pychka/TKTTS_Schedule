@@ -33,6 +33,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> with WidgetsBindingObserv
           Expanded(
             child: WheelPickerV2(
               initialValue: SessionInfo.instance.userInfo.syncIntervalMinutes,
+              fontSize: 18,
               values: List.generate(22, (i) => 15 + i * 5),
               onChanged: (val) async {
                 currentValue = val;
