@@ -17,13 +17,21 @@ part 'data_base.g.dart';
 
 @DriftDatabase(tables: [Groups, Teachers, Calls, Couples, CoupleSubgroups, Auditories, CoupleCalls])
 class DataBase extends _$DataBase {
-  DataBase() : super(_openConnection());
+  DataBase._internal() : super(_openConnection());
 
+  static final DataBase instance = DataBase._internal();
+
+  factory DataBase() => instance;
   @override
   int get schemaVersion => 4;
 
   static QueryExecutor _openConnection() {
-    return driftDatabase(name: 'schedule_database');
+    return driftDatabase(
+      name: 'schedule_database',
+      native: const DriftNativeOptions(
+        shareAcrossIsolates: true,
+      ),
+    );
   }
   
   @override

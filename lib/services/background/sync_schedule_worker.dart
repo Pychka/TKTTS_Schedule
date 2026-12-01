@@ -34,7 +34,6 @@ import 'package:tktts_schedule/session_info.dart';
       debugPrint('Ошибка фоновой синхронизации: $e\n$stack');
       return false;
     } finally {
-      await scheduleService?.dataBase.close();
       await Hive.close();
     }
   }
