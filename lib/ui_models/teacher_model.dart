@@ -133,4 +133,14 @@ class TeacherModel extends BaseModel<Teacher> {
       ],
     );
   }
+
+  
+  @override
+  void getFooterString(List<CoupleSubgroupModel> subgroups, StringBuffer buffer){
+    for(final subgroup in subgroups){
+      if(subgroup.number != 0) buffer.writeln('Подгруппа ${subgroup.number}');
+
+      buffer.writeln('${subgroup.group.name} | ${subgroup.auditorie.name}');
+    }
+  }
 }

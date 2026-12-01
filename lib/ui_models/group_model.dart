@@ -99,7 +99,7 @@ class GroupModel extends BaseModel<Group> {
       children: [
         if(hasSubgroups)
           Text(
-            "Подгруппы:",
+            lesson.subgroups.length == 1 ? "Подгруппа ${lesson.subgroups.first.number}" : "Подгруппы",
             textScaler: scaler,
             style: TextStyle(
               fontSize: 16,
@@ -109,7 +109,7 @@ class GroupModel extends BaseModel<Group> {
         for(final subgroup in lesson.subgroups)
           Row(
             children: [
-              if(hasSubgroups)
+              if(hasSubgroups && lesson.subgroups.length > 1)
                 Text(
                   "${subgroup.number}:",
                   textScaler: scaler,
@@ -139,5 +139,15 @@ class GroupModel extends BaseModel<Group> {
           )
       ],
     );
+  }
+
+  
+  @override
+  void getFooterString(List<CoupleSubgroupModel> subgroups, StringBuffer buffer){
+    for(final subgroup in subgroups){
+      if(subgroup.number != 0) buffer.writeln('Подгруппа ${subgroup.number}');
+
+      buffer.writeln('${subgroup.teacher.name} | ${subgroup.auditorie.name}');
+    }
   }
 }

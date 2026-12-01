@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
@@ -97,7 +98,7 @@ class AuditoryModel extends BaseModel<Auditory> {
       children: [
         if(hasSubgroups)
           Text(
-            "Подгруппы:",
+            lesson.subgroups.length == 1 ? "Подгруппа ${lesson.subgroups.first.number}" : "Подгруппы",
             textScaler: scaler,
             style: TextStyle(
               fontSize: 16,
@@ -137,4 +138,14 @@ class AuditoryModel extends BaseModel<Auditory> {
       ],
     );
   }
+
+  @override
+  void getFooterString(List<CoupleSubgroupModel> subgroups, StringBuffer buffer){
+    for(final subgroup in subgroups){
+      if(subgroup.number != 0) buffer.writeln('Подгруппа ${subgroup.number}');
+
+      buffer.writeln('${subgroup.teacher.name} | ${subgroup.group.name}');
+    }
+  }
+
 }

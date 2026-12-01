@@ -1,8 +1,11 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:tktts_schedule/date_time_to_int.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/ui_models/couple_subgroup_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 
 class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
@@ -44,7 +47,14 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     return Text('Заглушка');
   }
 
-  TextButton getObjectFooterButton(ScheduleObject object, IconData icon, bool isCurrent, Future<dynamic> Function({required int id, bool changeSelection}) changeModel, {MainAxisAlignment align = MainAxisAlignment.start}){
+  TextButton getObjectFooterButton(
+    ScheduleObject object,
+    IconData icon,
+    bool isCurrent,
+    Future<dynamic> Function({required int id, bool changeSelection}) changeModel,
+    {
+      MainAxisAlignment align = MainAxisAlignment.start
+    }){
     final buttonStyle = TextButton.styleFrom(
       alignment: Alignment.centerLeft, 
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -114,4 +124,32 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
       );
     });
   }
+
+  String copy({ DateTime? from, bool singleDay = false }){
+    final buffer = StringBuffer();
+    List<LessonsModel>? lessons;
+    int dayIndex = 0;
+    List<DateTime> dates = from == null ? groupedRawLessons.keys.toList() : singleDay ? [from] : groupedRawLessons.keys.where((x) => x.toInt() >= from.toInt()).toList();
+    for(final day in dates){
+      lessons = groupedRawLessons[day];
+      if(lessons == null || lessons.isEmpty) continue;
+
+      buffer.writeln(DateFormat('dd.MM.yyyy').format(day));
+      buffer.writeln('=====================');
+      int index = 0;
+      for(final lesson in lessons){
+        buffer.writeln('${lesson.call.time} пара, ${lesson.call.timeStart} - ${lesson.call.timeEnd}');
+        buffer.writeln(lesson.couple.subject);
+        getFooterString(lesson.subgroups, buffer);
+        if(index++ < lessons.length - 1) buffer.writeln();
+      }
+      if(dayIndex++ < dates.length - 1) buffer.writeln();
+    }
+    return buffer.toString();
+  }
+
+  void getFooterString(List<CoupleSubgroupModel> subgroups, StringBuffer buffer){
+    
+  }
+
 }
