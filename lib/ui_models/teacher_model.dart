@@ -143,4 +143,13 @@ class TeacherModel extends BaseModel<Teacher> {
       buffer.writeln('${subgroup.group.name} | ${subgroup.auditorie.name}');
     }
   }
+  
+ factory TeacherModel.fromCleanJson(Map<String, dynamic> json) {
+    return TeacherModel(
+      Teacher.fromJson(json['scheduleObject'] as Map<String, dynamic>),
+      (json['lessons'] as List)
+          .map((l) => LessonsModel.fromCleanJson(l as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 }

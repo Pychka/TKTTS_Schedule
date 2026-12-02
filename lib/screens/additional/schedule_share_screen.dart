@@ -1,9 +1,15 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:tktts_schedule/date_time_to_int.dart';
 import 'package:tktts_schedule/screens/additional/model_card.dart';
 import 'package:tktts_schedule/share_img.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
+import 'package:tktts_schedule/ui_models/group_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 
@@ -46,7 +52,42 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
         children: [
           _getButton(
             'Файл',
-            Icons.file_copy_rounded
+            Icons.file_copy_rounded,
+            onPressed: () async {
+              final fileName = '${widget.baseModel.scheduleObject.name.replaceAll(RegExp(r'[\\/:*?"<>.|]'), '_')}_${DateFormat('dd-MM-yyyy_HH-mm-ss').format(DateTime.now())}.tktts';
+              if (Platform.isWindows) {
+                final bytes = await widget.baseModel.exportEncryptedBytes(
+                  from: widget.from,
+                  singleDay: widget.singleDay,
+                );
+
+                final Uri? savedUri = await FilePicker.saveFile(
+                  dialogTitle: 'Сохранить расписание',
+                  fileName: fileName,
+                  bytes: bytes,
+                );
+
+                if (savedUri != null && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Сохранено')),
+                  );
+                }
+              } else {
+                final file = await widget.baseModel.saveEncrypted(
+                  fileName,
+                  from: widget.from,
+                  singleDay: widget.singleDay,
+                );
+
+                await SharePlus.instance.share(
+                  ShareParams(
+                    files: [XFile(file.path, mimeType: 'application/octet-stream')],
+                  ),
+                );
+              }
+
+              if (context.mounted) Navigator.of(context).pop();
+            }
           ),
           _getButton(
             'Фото',

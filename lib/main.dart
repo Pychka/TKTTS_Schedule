@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:native_workmanager/native_workmanager.dart';
+import 'package:tktts_schedule/initFileOpenHandler.dart';
 import 'package:tktts_schedule/screens/main_screen.dart';
 import 'package:tktts_schedule/services/background/android_background_sync_helper.dart';
 import 'package:tktts_schedule/services/background/sync_schedule_worker.dart';
@@ -11,8 +12,10 @@ import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   await StorageService.instance.init();
   SessionInfo.instance.init();
@@ -28,9 +31,29 @@ void main() async {
     await AndroidNotificationService.init(requestPermissions: true);
     await AndroidBackgroundSyncHelper.schedulePeriodicSync(SessionInfo.instance.userInfo.syncIntervalMinutes);
   }
-  
+  if(Platform.isWindows){
+    await registerWindowsFileAssociation();
+  }
   runApp(const MainApp());
+  initFileOpenHandler(args, scaffoldMessengerKey);
 }
+
+Future<void> registerWindowsFileAssociation() async {
+  if (!Platform.isWindows) return;
+  final exePath = Platform.resolvedExecutable;
+
+  await Process.run('reg', [
+    'add', r'HKCU\Software\Classes\.tktts', '/ve', '/d', 'TkttsScheduleFile', '/f',
+  ]);
+  await Process.run('reg', [
+    'add', r'HKCU\Software\Classes\TkttsScheduleFile', '/ve', '/d', 'Файл расписания ТКТТС', '/f',
+  ]);
+  await Process.run('reg', [
+    'add', r'HKCU\Software\Classes\TkttsScheduleFile\shell\open\command',
+    '/ve', '/d', '"$exePath" "%1"', '/f',
+  ]);
+}
+
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -38,6 +61,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: scaffoldMessengerKey,
       title: 'Tktts Schedule',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(

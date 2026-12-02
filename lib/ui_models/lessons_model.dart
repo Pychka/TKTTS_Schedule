@@ -66,4 +66,19 @@ class LessonsModel {
       couple.groupId == oldCouple.groupId;
   }
 
+  Map<String, dynamic> toJson() => {
+      'couple': couple.toJson(),
+      'subgroups': subgroups.map((s) => s.toJson()).toList(),
+      'call': call.toJson(),
+    };
+
+  factory LessonsModel.fromCleanJson(Map<String, dynamic> json) {
+    final couple = Couple.fromJson(json['couple'] as Map<String, dynamic>);
+    final subgroups = (json['subgroups'] as List)
+      .map((s) => CoupleSubgroupModel.fromJson(s as Map<String, dynamic>))
+      .toList();
+    final call = Call.fromJson(json['call'] as Map<String, dynamic>);
+    return LessonsModel(couple, subgroups, call);
+  }
+
 }

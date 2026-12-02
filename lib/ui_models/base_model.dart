@@ -1,9 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:tktts_schedule/ui_models/group_model.dart';
+import 'package:tktts_schedule/ui_models/teacher_model.dart';
+import 'package:tktts_schedule/ui_models/auditory_model.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tktts_schedule/date_time_to_int.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
+import 'package:tktts_schedule/services/crypto_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/couple_subgroup_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
@@ -17,6 +24,14 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     _scheduleObject = value;
     notifyListeners(); 
   }
+
+  String get modelType {
+    if (scheduleObject is Group) return 'group';
+    if (scheduleObject is Teacher) return 'teacher';
+    if (scheduleObject is Auditory) return 'auditory';
+    throw UnsupportedError('Неизвестный тип ScheduleObject: ${scheduleObject.runtimeType}');
+  }
+
   List<LessonsModel> lessons;
   List<LessonsModel> lessonsToShow;
   BaseModel(
@@ -151,5 +166,72 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
   void getFooterString(List<CoupleSubgroupModel> subgroups, StringBuffer buffer){
     
   }
+Map<String, dynamic> toJson({DateTime? from, bool singleDay = false}) {
+    final List<LessonsModel> filteredLessons;
+    if (from == null) {
+      filteredLessons = lessons;
+    } else if (singleDay) {
+      filteredLessons = groupedRawLessons[from] ?? [];
+    } else {
+      final fromInt = from.toInt();
+      filteredLessons = lessons.where((l) => l.couple.date.toInt() >= fromInt).toList();
+    }
 
+    return {
+      'version': 1,
+      'type': modelType,
+      'scheduleObject': (scheduleObject as dynamic).toJson(),
+      'lessons': filteredLessons.map((l) => l.toJson()).toList(),
+    };
+  }
+
+  String exportToJsonString({DateTime? from, bool singleDay = false}) =>
+      jsonEncode(toJson(from: from, singleDay: singleDay));
+
+  static BaseModel fromCleanJson(Map<String, dynamic> json) {
+    final type = json['type'] as String?;
+    return switch (type) {
+      'group' => GroupModel.fromCleanJson(json),
+      'teacher' => TeacherModel.fromCleanJson(json),
+      'auditory' => AuditoryModel.fromCleanJson(json),
+      _ => throw FormatException('Unexpected schedule type in file: $type'),
+    };
+  }
+
+  static Future<BaseModel> loadEncryptedBytes(Uint8List bytes) async {
+    final plain = await CryptoService().decrypt(bytes);
+    final jsonMap = jsonDecode(plain) as Map<String, dynamic>;
+    return BaseModel.fromCleanJson(jsonMap);
+  }
+
+  static Future<BaseModel> loadEncryptedFile(
+    File file, {
+    required String password,
+  }) async {
+    return loadEncryptedBytes(await file.readAsBytes());
+  }
+}
+
+extension ModelFileIO<T extends ScheduleObject> on BaseModel<T> {
+  Future<Uint8List> exportEncryptedBytes({
+    DateTime? from,
+    bool singleDay = false,
+  }) async {
+    final jsonStr = exportToJsonString(from: from, singleDay: singleDay);
+    return CryptoService().encrypt(jsonStr);
+  }
+
+  Future<File> saveEncrypted(
+    String fileName, {
+    DateTime? from,
+    bool singleDay = false,
+  }) async {
+    final file = File('${Directory.systemTemp.path}${Platform.pathSeparator}$fileName');
+    final bytes = await exportEncryptedBytes(
+      from: from,
+      singleDay: singleDay,
+    );
+    await file.writeAsBytes(bytes, flush: true);
+    return file;
+  }
 }

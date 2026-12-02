@@ -150,4 +150,14 @@ class GroupModel extends BaseModel<Group> {
       buffer.writeln('${subgroup.teacher.name} | ${subgroup.auditorie.name}');
     }
   }
+
+  
+ factory GroupModel.fromCleanJson(Map<String, dynamic> json) {
+    return GroupModel(
+      Group.fromJson(json['scheduleObject'] as Map<String, dynamic>),
+      (json['lessons'] as List)
+          .map((l) => LessonsModel.fromCleanJson(l as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 }

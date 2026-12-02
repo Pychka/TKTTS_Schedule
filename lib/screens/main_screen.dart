@@ -5,6 +5,7 @@ import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/screens/additional/menu_component.dart';
 import 'package:tktts_schedule/screens/additional/settings/design_settings_sceen.dart';
 import 'package:tktts_schedule/screens/additional/settings/updates_screen.dart';
+import 'package:tktts_schedule/screens/import_schedule_screen.dart';
 import 'package:tktts_schedule/screens/schedule_screen.dart';
 import 'package:tktts_schedule/screens/settings_screen.dart';
 import 'package:tktts_schedule/session_info.dart';
@@ -37,6 +38,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           icon: Icons.display_settings_rounded,
           widgets: [
             DesignSettingsSceen()
+          ]
+        ),
+        SettingsGroup(
+          title: 'Импорт',
+          icon: Icons.import_export_outlined,
+          widgets: [
+            ImportScheduleScreen()
           ]
         ),
       ]
@@ -119,6 +127,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         )
       )
     );
+    
   }
 
   @override

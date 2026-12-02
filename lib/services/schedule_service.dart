@@ -12,7 +12,9 @@ import 'package:tktts_schedule/services/schedule_object_service.dart';
 import 'package:tktts_schedule/services/teacher_service.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/storage_service.dart';
+import 'package:tktts_schedule/ui_models/auditory_model.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
+import 'package:tktts_schedule/ui_models/group_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/receipt_type.dart';
@@ -20,6 +22,7 @@ import 'package:tktts_schedule/ui_models/road_map.dart';
 import 'package:tktts_schedule/ui_models/schedule_object_metadata.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/ui_models/teacher_model.dart';
 
 class ScheduleService {
   final groupService = GroupService();
@@ -228,6 +231,16 @@ class ScheduleService {
     if (obj is Teacher) return 2;
     if (obj is Auditory) return 3;
     return 4;
+  }
+
+  Future<void> update(BaseModel model) async {
+    if (model is GroupModel) {
+      await groupService.update(model);
+    } else if (model is AuditoryModel) {
+      await auditoryService.update(model);
+    } else if (model is TeacherModel) {
+      await teacherService.update(model);
+    }
   }
 
   ScheduleObjectService getService<T extends ScheduleObject>(){

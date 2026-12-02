@@ -1,7 +1,7 @@
 name: tktts_schedule
 description: "A cross-platform app for TKTTS schedule"
 publish_to: 'none'
-version: 0.8.4+1
+version: 0.8.5+1
 
 environment:
   sdk: ^3.13.4
@@ -24,6 +24,8 @@ dependencies:
   screenshot: ^3.0.0
   share_plus: ^13.3.1
   pasteboard: ^0.6.2
+  cryptography: ^2.9.0
+  file_picker: ^13.4.1
 
 flutter_launcher_icons:
   android: "launcher_icon"

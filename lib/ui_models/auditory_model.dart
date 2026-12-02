@@ -147,4 +147,12 @@ class AuditoryModel extends BaseModel<Auditory> {
     }
   }
 
+ factory AuditoryModel.fromCleanJson(Map<String, dynamic> json) {
+    return AuditoryModel(
+      Auditory.fromJson(json['scheduleObject'] as Map<String, dynamic>),
+      (json['lessons'] as List)
+          .map((l) => LessonsModel.fromCleanJson(l as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 }
