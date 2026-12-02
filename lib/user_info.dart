@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:hive_ce/hive.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/services/background/android_background_sync_helper.dart';
+import 'package:tktts_schedule/services/background/windows_background_sync_helper.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
@@ -44,7 +47,11 @@ class UserInfo {
 
   Future syncIntervalMinutesValue(int value) async {
     syncIntervalMinutes = value;
-    await AndroidBackgroundSyncHelper.schedulePeriodicSync(SessionInfo.instance.userInfo.syncIntervalMinutes, forceReplace: true);
+    if(Platform.isAndroid){
+      await AndroidBackgroundSyncHelper.schedulePeriodicSync(SessionInfo.instance.userInfo.syncIntervalMinutes, forceReplace: true);
+    }else if(Platform.isWindows){
+      await WindowsBackgroundSyncHelper.syncTaskSchedule(value);
+    }
   }
 
   set saveRoadMapValue(bool value){

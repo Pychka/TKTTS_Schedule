@@ -8,7 +8,16 @@ class AndroidNotificationService {
     if (_isInitialized) return;
 
     const androidSettings = AndroidInitializationSettings('@mipmap/launcher_icon');
-    const initSettings = InitializationSettings(android: androidSettings);
+
+    const windowsSettings = WindowsInitializationSettings(
+      appName: 'Tktts Schedule',
+      appUserModelId: 'com.example.tktts_schedule',
+      guid: '7f8b3e10-4c2a-4b9d-8e1f-9a0b1c2d3e4f',
+    );
+    const initSettings = InitializationSettings(
+      android: androidSettings,
+      windows: windowsSettings
+    );
 
     await _plugin.initialize(settings: initSettings);
 
@@ -35,12 +44,16 @@ class AndroidNotificationService {
       importance: Importance.high,
       priority: Priority.high,
     );
+    const windowsDetails = WindowsNotificationDetails();
 
     await _plugin.show(
       id: id,
       title: title,
       body: body,
-      notificationDetails: const NotificationDetails(android: androidDetails),
+      notificationDetails: const NotificationDetails(
+        android: androidDetails,
+        windows: windowsDetails,
+      ),
     );
   }
 }

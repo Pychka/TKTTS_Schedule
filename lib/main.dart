@@ -7,6 +7,7 @@ import 'package:tktts_schedule/initFileOpenHandler.dart';
 import 'package:tktts_schedule/screens/main_screen.dart';
 import 'package:tktts_schedule/services/background/android_background_sync_helper.dart';
 import 'package:tktts_schedule/services/background/sync_schedule_worker.dart';
+import 'package:tktts_schedule/services/background/windows_background_sync_helper.dart';
 import 'package:tktts_schedule/services/notifications/android_notification_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
@@ -16,9 +17,22 @@ final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
 void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isWindows && args.contains('--background-sync')) {
+    try {
+      await StorageService.instance.init();
+      await SessionInfo.instance.init();
+      await SessionInfo.instance.scheduleService
+          .updateFavorites()
+          .timeout(const Duration(seconds: 30));
+    } finally {
+      exit(0);
+    }
+  }
+
+  
   await StorageService.instance.init();
-  SessionInfo.instance.init();
+  await SessionInfo.instance.init();
+  WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ru', null);
   Intl.defaultLocale = 'ru'; 
   if(Platform.isAndroid){
@@ -33,6 +47,9 @@ void main(List<String> args) async {
   }
   if(Platform.isWindows){
     await registerWindowsFileAssociation();
+    await WindowsBackgroundSyncHelper.syncTaskSchedule(
+      SessionInfo.instance.userInfo.syncIntervalMinutes,
+    );
   }
   runApp(const MainApp());
   initFileOpenHandler(args, scaffoldMessengerKey);

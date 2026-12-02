@@ -13,7 +13,9 @@ bool FlutterWindow::OnCreate() {
   if (!Win32Window::OnCreate()) {
     return false;
   }
-
+  if (wcsstr(GetCommandLineW(), L"--background-sync") == nullptr) {
+    this->Show();
+  }
   RECT frame = GetClientArea();
 
   // The size here must match the window dimensions to avoid unnecessary surface
