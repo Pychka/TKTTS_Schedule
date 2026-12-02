@@ -39,9 +39,9 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
             alignment: Alignment.topCenter,
             child: _isSearchExpanded ? SizedBox.shrink() : ListenableBuilder(
               listenable: Listenable.merge([
-                SessionInfo.instance.scheduleService.currentModelNotifier,
-                SessionInfo.instance.scheduleService.showTypeNotifier,
                 SessionInfo.instance.scheduleService.selectedDateNotifier,
+                SessionInfo.instance.scheduleService.showTypeNotifier,
+                SessionInfo.instance.scheduleService.currentModelNotifier,
               ]),
               builder: (context, child) {
                 final model = SessionInfo.instance.scheduleService.currentModelNotifier.value;

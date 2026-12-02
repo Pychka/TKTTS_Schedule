@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tktts_schedule/date_time_to_int.dart';
+import 'package:tktts_schedule/screens/additional/model_card.dart';
+import 'package:tktts_schedule/share_img.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
+import 'package:tktts_schedule/ui_models/lessons_model.dart';
+import 'package:tktts_schedule/ui_models/show_type.dart';
 
 class ScheduleSchareScreen extends StatefulWidget {
   final BaseModel baseModel;
@@ -44,12 +49,50 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
             Icons.file_copy_rounded
           ),
           _getButton(
+            'Фото',
+            Icons.image_rounded,
+            onPressed: () async {
+              final fromInt = widget.from?.toInt();
+              final Map<DateTime, List<LessonsModel>> dates = widget.from == null
+                  ? widget.baseModel.groupedRawLessons
+                  : widget.singleDay
+                      ? {widget.from!: widget.baseModel.groupedRawLessons[widget.from]!}
+                      : Map.fromEntries(
+                          widget.baseModel.groupedRawLessons.entries
+                              .where((entry) => entry.key.toInt() >= fromInt!),
+                        );
+              final cardWidth = 300.0;
+              final double contentWidth = dates.length == 1
+                  ? cardWidth
+                  : (cardWidth * (dates.length > 2 ? 4 : 3)) + (24.0 * (dates.length > 2 ? 3 : 2));
+
+              final widgetToCapture = ModelCard(
+                scaler: const TextScaler.linear(1),
+                cardWidth: cardWidth,
+                showType: ShowType.all,
+                maxWidth: contentWidth,
+                days: dates,
+                model: widget.baseModel,
+              );
+
+              await shareScheduleAsImage(
+                context,
+                widgetToCapture,
+                width: contentWidth + 32.0,
+              );
+              
+              if (!context.mounted) return;
+
+              Navigator.of(context).pop();
+            },
+          ),
+          _getButton(
             'Текст',
             Icons.copy,
             onPressed: () async {
               await Clipboard.setData(
                 ClipboardData(
-                  text: widget.baseModel.copy(
+                    text: widget.baseModel.copy(
                     from: widget.from,
                     singleDay: widget.singleDay
                   )
@@ -69,6 +112,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
               );
             }
           ),
+
         ],
         
       ),

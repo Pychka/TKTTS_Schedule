@@ -12,6 +12,7 @@ class DayCard extends StatelessWidget {
   final double cardWidth;
   final TextScaler scaler;
   final double lessonWidth;
+  final bool showShare;
   final Widget Function(LessonsModel, bool) footerBuilder;
 
   const DayCard({
@@ -22,6 +23,7 @@ class DayCard extends StatelessWidget {
     required this.scaler,
     required this.lessonWidth,
     required this.footerBuilder,
+    this.showShare = false
   });
 
   @override
@@ -45,7 +47,6 @@ class DayCard extends StatelessWidget {
               ]),
               builder: (context, child) {
                 final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
-                final selectedDate = SessionInfo.instance.scheduleService.selectedDateNotifier.value;
                 if (showType != ShowType.singleDay) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,17 +64,18 @@ class DayCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            ValueListenableBuilder(
-                              valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
-                              builder:(context, value, child){
-                                if(value == null) return SizedBox.shrink();
-                                return shareButton(
-                                  context,
-                                  from: showType == ShowType.all ? null : showType == ShowType.today ? DateUtils.dateOnly(DateTime.now()) : selectedDate,
-                                  singleDay: showType == ShowType.today
-                                );
-                              }
-                            ),
+                            if(showShare)
+                              ValueListenableBuilder(
+                                valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
+                                builder:(context, value, child){
+                                  if(value == null) return SizedBox.shrink();
+                                  return shareButton(
+                                    context,
+                                    from: showType == ShowType.today ? DateUtils.dateOnly(date) : date,
+                                    singleDay: showType == ShowType.today
+                                  );
+                                }
+                              ),
                           ],
                         ),
                       ),

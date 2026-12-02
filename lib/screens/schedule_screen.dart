@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:tktts_schedule/get_size.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
-import 'package:tktts_schedule/screens/additional/day_card.dart';
+import 'package:tktts_schedule/screens/additional/model_card.dart';
 import 'package:tktts_schedule/screens/additional/schedule_menu_header.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/receipt_type.dart';
@@ -84,32 +83,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                           if(value.object.groupedLessons.isEmpty){
                             return _buildEmptyState(value.receiptType);
                           }
-                          final dates = value.object.groupedLessons.keys.toList();
-                          final lessons = value.object.groupedLessons.values.toList();
                           final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
-                          double currentSize;
                           return SingleChildScrollView(
                             padding: EdgeInsets.fromLTRB(0, topPadding, 0, 94),
-                            child: Wrap(
-                              spacing: 24.0,
-                              runSpacing: 24.0,
-                              alignment: WrapAlignment.center,
-                              children: List.generate(dates.length, (index) {
-                                currentSize = showType == ShowType.singleDay || showType == ShowType.today ? constraints.maxWidth : getSize(cardWidth * 2 + 24, max: cardWidth * 3 + 48, constraints.maxWidth, space: 24.0);
-                                final lessonWidth = getSize(cardWidth, currentSize, screenSpace: 8.0, space: 15.0);
-                                
-                                return DayCard(
-                                  date: dates[index],
-                                  lessons: lessons[index],
-                                  cardWidth: currentSize,
-                                  scaler: scaler,
-                                  lessonWidth: lessonWidth,
-                                  footerBuilder: (lesson, isCurrent) => 
-                                    value.object.getFooter(lesson, isCurrent),
-                                );
-                              }
+                            child: ModelCard(
+                              cardWidth: cardWidth,
+                              scaler: scaler,
+                              showType: showType,
+                              maxWidth: constraints.maxWidth,
+                              days: value.object.groupedLessons,
+                              model: value.object,
+                              showShare: true,
                             )
-                          )
                         );
                       },
                     ),
