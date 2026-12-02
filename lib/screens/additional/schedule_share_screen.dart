@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +8,6 @@ import 'package:tktts_schedule/date_time_to_int.dart';
 import 'package:tktts_schedule/screens/additional/model_card.dart';
 import 'package:tktts_schedule/share_img.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
-import 'package:tktts_schedule/ui_models/group_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 

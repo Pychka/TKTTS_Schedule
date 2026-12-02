@@ -33,7 +33,7 @@ class DayCard extends StatelessWidget {
     return SizedBox(
       width: cardWidth,
       child: Card(
-        color: const Color(0xFFE5F1FD),
+        color: const Color.fromARGB(255, 243, 249, 255),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -81,6 +81,8 @@ class DayCard extends StatelessWidget {
                       ),
                       const Divider(
                         color: Colors.blueGrey,
+                        height: 1.6,
+                        thickness: 0.8,
                       ),
                     ],
                   );

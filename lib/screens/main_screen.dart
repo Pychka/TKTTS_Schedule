@@ -27,13 +27,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     Center(child: const SettingsScreen(
       groups: [
         SettingsGroup(
-          title: "Обновление",
-          icon: Icons.download_rounded,
-          widgets: [
-            UpdatesScreen()
-          ]
-        ),
-        SettingsGroup(
           title: 'Дизайн',
           icon: Icons.display_settings_rounded,
           widgets: [
@@ -45,6 +38,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           icon: Icons.import_export_outlined,
           widgets: [
             ImportScheduleScreen()
+          ]
+        ),
+        SettingsGroup(
+          title: "Обновление",
+          icon: Icons.download_rounded,
+          widgets: [
+            UpdatesScreen()
           ]
         ),
       ]
@@ -106,10 +106,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         }
       },
       child: Container(
-        color: Color(0xFFf4faff),
+        color: Color(0xFFFFFFFF),
         child: SafeArea(
           child: Scaffold(
-            backgroundColor: Color(0xFFf4faff), 
+            backgroundColor: Color(0xFFFFFFFF), 
             extendBody: true,
             body: IndexedStack(
               index: _currentIndex,

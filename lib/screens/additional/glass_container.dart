@@ -12,10 +12,10 @@ class GlassContainer extends StatelessWidget {
     super.key,
     required this.child,
     BorderRadius? borderRadius,
-    this.backgroundColor = const Color(0x7C71BAFF),
+    this.backgroundColor = const Color.fromARGB(82, 128, 194, 255),
     this.borderColor = const Color(0x7CD3EAFF),
-    this.blurSigma = 5.5,
-  }) : borderRadius = borderRadius ?? BorderRadius.circular(20.0);
+    this.blurSigma = 6,
+  }) : borderRadius = borderRadius ?? BorderRadius.circular(15.0);
 
   @override
   Widget build(BuildContext context) {

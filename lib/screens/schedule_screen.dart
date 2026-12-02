@@ -85,7 +85,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                           }
                           final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
                           return SingleChildScrollView(
-                            padding: EdgeInsets.fromLTRB(0, topPadding, 0, 94),
+                            padding: EdgeInsets.fromLTRB(0, topPadding, 0, 74),
                             child: ModelCard(
                               cardWidth: cardWidth,
                               scaler: scaler,

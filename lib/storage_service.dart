@@ -1,4 +1,5 @@
 import 'package:hive_ce_flutter/adapters.dart';
+import 'package:tktts_schedule/alignment_mini.dart';
 import 'package:tktts_schedule/app_settings.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
@@ -29,6 +30,7 @@ class StorageService {
     Hive.registerAdapter(RoadMapAdapter());
     Hive.registerAdapter(TrackedObjectAdapter());
     Hive.registerAdapter(AppSettingsAdapter());
+    Hive.registerAdapter(AlignmentMiniAdapter());
     _userBox = await Hive.openBox(_boxName);
     _isInitialized = true;
   }

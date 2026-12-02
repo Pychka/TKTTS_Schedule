@@ -6,7 +6,7 @@ IconButton shareButton(BuildContext context, { DateTime? from, bool singleDay = 
   final iconButtonStyle = IconButton.styleFrom(
     backgroundColor: Color(0xFF3FA2FF),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(15),
     ),
     highlightColor: const Color.fromARGB(255, 44, 171, 255),
     fixedSize: Size.square(45),
