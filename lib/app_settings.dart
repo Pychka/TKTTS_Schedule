@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:tktts_schedule/alignment_mini.dart';
 import 'package:tktts_schedule/nav_item.dart';
-import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
 
 part 'app_settings.g.dart';

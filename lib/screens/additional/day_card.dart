@@ -102,7 +102,6 @@ class DayCard extends StatelessWidget {
                 final maxRows = rows.length;
                 const rad = 20.0;
                 final showTop = showType == ShowType.singleDay;
-
                 return Column(
                   spacing: 10.0,
                   mainAxisSize: MainAxisSize.min,
@@ -110,29 +109,29 @@ class DayCard extends StatelessWidget {
                     final row = rowIndex + 1;
                     return IntrinsicHeight(
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: cardWidth % lessonWidth / (maxColumns - 1),
                         children: [
                           ...rowLessons.mapIndexed((colIndex, lesson) {
                             final column = colIndex + 1;
                             final isCurrent = lesson.isCurrent();
+                             final isLastInIncompleteRow = (colIndex == rowLessons.length - 1) && (rowLessons.length < maxColumns);
                             final radius = BorderRadius.only(
                               topLeft: Radius.circular(column == 1 && row == 1 && showTop ? rad : 0.0),
                               topRight: Radius.circular(row == 1 && column == maxColumns && showTop ? rad : 0.0),
                               bottomLeft: Radius.circular(column == 1 && row == maxRows ? rad : 0.0),
-                              bottomRight: Radius.circular(row == maxRows && column == maxColumns ? rad : 0.0),
+                              bottomRight: Radius.circular(row == maxRows && (column == maxColumns || isLastInIncompleteRow) ? rad : 0.0),
                             );
-
-                            return LessonCard(
+                            final card = LessonCard(
                               lesson: lesson,
                               isCurrent: isCurrent,
-                              width: lessonWidth,
+                              width: isLastInIncompleteRow ? double.infinity : lessonWidth,
                               scaler: scaler,
                               footer: footerBuilder(lesson, isCurrent),
                               showAdditionalInfo: showAdditionalInfo,
                               radius: radius,
                             );
+                            return isLastInIncompleteRow ? Expanded(child: card) : card;
                           }),
                         ],
                       ),

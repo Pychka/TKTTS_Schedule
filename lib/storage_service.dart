@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:tktts_schedule/alignment_mini.dart';
 import 'package:tktts_schedule/app_settings.dart';
