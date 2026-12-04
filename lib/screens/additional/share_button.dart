@@ -2,19 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:tktts_schedule/screens/additional/schedule_share_screen.dart';
 import 'package:tktts_schedule/session_info.dart';
 
-IconButton shareButton(BuildContext context, { DateTime? from, bool singleDay = false }){
+IconButton shareButton(
+  BuildContext context,
+  {
+    DateTime? from,
+    bool singleDay = false,
+    Color backgroundColor = const Color(0xFF78BFFF),
+    Color fontColor = const Color(0xFFFFFFFF),
+    Color highlightColor = const Color(0xFF2CABFF)
+  }){
   final iconButtonStyle = IconButton.styleFrom(
-    backgroundColor: Color(0xFF3FA2FF),
+    backgroundColor: backgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(15),
     ),
-    highlightColor: const Color.fromARGB(255, 44, 171, 255),
+    highlightColor: highlightColor,
     fixedSize: Size.square(45),
     padding: const EdgeInsets.all(6),
   );
 
   return IconButton(
-    style: iconButtonStyle.copyWith(backgroundColor: const WidgetStatePropertyAll(Color.fromARGB(255, 123, 191, 255))),
+    style: iconButtonStyle,
     onPressed: () {
       showDialog(
         context: context,
@@ -86,7 +94,7 @@ IconButton shareButton(BuildContext context, { DateTime? from, bool singleDay = 
     },
     icon: Icon(
       Icons.ios_share_outlined,
-      color: Colors.white,
+      color: fontColor,
       size: 28
     )
   );

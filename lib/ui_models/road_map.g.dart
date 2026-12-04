@@ -22,13 +22,14 @@ class RoadMapAdapter extends TypeAdapter<RoadMap> {
       showType: fields[3] == null ? ShowType.today : fields[3] as ShowType,
       previous: fields[2] as RoadMap?,
       selectedDate: fields[4] as DateTime?,
+      name: fields[5] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, RoadMap obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +39,9 @@ class RoadMapAdapter extends TypeAdapter<RoadMap> {
       ..writeByte(3)
       ..write(obj.showType)
       ..writeByte(4)
-      ..write(obj.selectedDate);
+      ..write(obj.selectedDate)
+      ..writeByte(5)
+      ..write(obj.name);
   }
 
   @override

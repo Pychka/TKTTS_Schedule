@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tktts_schedule/screens/additional/lesson_card.dart';
@@ -12,7 +13,7 @@ class DayCard extends StatelessWidget {
   final double cardWidth;
   final TextScaler scaler;
   final double lessonWidth;
-  final bool showShare;
+  final bool showAdditionalInfo;
   final Widget Function(LessonsModel, bool) footerBuilder;
 
   const DayCard({
@@ -23,32 +24,34 @@ class DayCard extends StatelessWidget {
     required this.scaler,
     required this.lessonWidth,
     required this.footerBuilder,
-    this.showShare = false
+    this.showAdditionalInfo = true
   });
 
   @override
   Widget build(BuildContext context) {
     String rawDay = DateFormat('EEEE, dd.MM.yyyy').format(date);
-    
+    final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
+
     return SizedBox(
       width: cardWidth,
       child: Card(
         color: const Color.fromARGB(255, 243, 249, 255),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         margin: EdgeInsets.zero,
         elevation: 0,
         child: Column(
+          spacing: 10,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                SessionInfo.instance.scheduleService.showTypeNotifier,
-                SessionInfo.instance.scheduleService.selectedDateNotifier,
-              ]),
-              builder: (context, child) {
-                final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
-                if (showType != ShowType.singleDay) {
+            if (showType != ShowType.singleDay)
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  SessionInfo.instance.scheduleService.showTypeNotifier,
+                  SessionInfo.instance.scheduleService.selectedDateNotifier,
+                ]),
+                builder: (context, child) {
                   return Column(
+                    spacing: 10,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
@@ -64,7 +67,7 @@ class DayCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if(showShare)
+                            if(showAdditionalInfo)
                               ValueListenableBuilder(
                                 valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
                                 builder:(context, value, child){
@@ -72,7 +75,10 @@ class DayCard extends StatelessWidget {
                                   return shareButton(
                                     context,
                                     from: showType == ShowType.today ? DateUtils.dateOnly(date) : date,
-                                    singleDay: showType == ShowType.today
+                                    singleDay: showType == ShowType.today,
+                                    backgroundColor: const Color(0x00FFFFFF),
+                                    fontColor: const Color(0xFF000000),
+                                    highlightColor: const Color(0xFF78BFFF)
                                   );
                                 }
                               ),
@@ -86,23 +92,54 @@ class DayCard extends StatelessWidget {
                       ),
                     ],
                   );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-            Wrap(
-              spacing: 15.0,
-              runSpacing: 10.0,
-              children: lessons.map((lesson) {
-                final isCurrent = lesson.isCurrent();
-                return LessonCard(
-                  lesson: lesson,
-                  isCurrent: isCurrent,
-                  width: lessonWidth,
-                  scaler: scaler,
-                  footer: footerBuilder(lesson, isCurrent),
+                },
+              ),
+            Builder(
+              builder: (context) {
+                final rawCols = cardWidth ~/ lessonWidth;
+                final maxColumns = rawCols < 1 ? 1 : rawCols;
+                final rows = lessons.slices(maxColumns).toList();
+                final maxRows = rows.length;
+                const rad = 20.0;
+                final showTop = showType == ShowType.singleDay;
+
+                return Column(
+                  spacing: 10.0,
+                  mainAxisSize: MainAxisSize.min,
+                  children: rows.mapIndexed((rowIndex, rowLessons) {
+                    final row = rowIndex + 1;
+                    return IntrinsicHeight(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: cardWidth % lessonWidth / (maxColumns - 1),
+                        children: [
+                          ...rowLessons.mapIndexed((colIndex, lesson) {
+                            final column = colIndex + 1;
+                            final isCurrent = lesson.isCurrent();
+                            final radius = BorderRadius.only(
+                              topLeft: Radius.circular(column == 1 && row == 1 && showTop ? rad : 0.0),
+                              topRight: Radius.circular(row == 1 && column == maxColumns && showTop ? rad : 0.0),
+                              bottomLeft: Radius.circular(column == 1 && row == maxRows ? rad : 0.0),
+                              bottomRight: Radius.circular(row == maxRows && column == maxColumns ? rad : 0.0),
+                            );
+
+                            return LessonCard(
+                              lesson: lesson,
+                              isCurrent: isCurrent,
+                              width: lessonWidth,
+                              scaler: scaler,
+                              footer: footerBuilder(lesson, isCurrent),
+                              showAdditionalInfo: showAdditionalInfo,
+                              radius: radius,
+                            );
+                          }),
+                        ],
+                      ),
+                    );
+                  }).toList(),
                 );
-              }).toList(),
+              },
             ),
           ],
         ),

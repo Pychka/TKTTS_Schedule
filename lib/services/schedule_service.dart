@@ -54,13 +54,19 @@ class ScheduleService {
   set currentModel(ScheduleObjectMetadata<BaseModel>? value){
     _currentModel = value;
     currentModelNotifier.value = value;
+    if(currentModel != null && !currentModel!.object.groupedRawLessons.keys.contains(_selectedDate)){
+      DateTime? value = currentModel!.object.groupedRawLessons.keys.firstOrNull;
+      _selectedDate = value;
+      selectedDateNotifier.value = value;
+      SessionInfo.instance.userInfo.roadMap?.selectedDate = value;
+    }
     changeShow(type: _showType);
   }
 
   set selectedDate(DateTime? value){
     _selectedDate = value;
     selectedDateNotifier.value = value;
-    SessionInfo.instance.userInfo.roadMap?.selectedDate = _selectedDate;
+    SessionInfo.instance.userInfo.roadMap?.selectedDate = value;
     if(showType == ShowType.singleDay){
       changeShow(type: showType);
     }

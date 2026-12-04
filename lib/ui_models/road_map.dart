@@ -15,6 +15,8 @@ class RoadMap {
   ShowType showType;
   @HiveField(4)
   DateTime? selectedDate;
+  @HiveField(5)
+  String? name;
 
 
   RoadMap({
@@ -22,6 +24,7 @@ class RoadMap {
     required this.type,
     required this.showType,
     this.previous,
-    this.selectedDate
+    this.selectedDate,
+    this.name
   });
 }

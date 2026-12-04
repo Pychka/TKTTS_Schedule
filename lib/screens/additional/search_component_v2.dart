@@ -36,10 +36,18 @@ class SearchComponentV2State extends State<SearchComponentV2> {
 
   @override void initState() {
     super.initState();
+    _focusNode.addListener(_onFocusChange);
     objectsToShow = widget.objects;
     query = SessionInfo.instance.scheduleService.selectedObjectNotifier.value?.name ?? "";
     _searchController.text = query;
     SessionInfo.instance.scheduleService.selectedObjectNotifier.addListener(_onExternalSelection);
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      final selectedObject = SessionInfo.instance.scheduleService.selectedObjectNotifier.value;
+      _searchController.text = selectedObject == null ? query : selectedObject.name;
+    }
   }
 
   void _onExternalSelection() {
@@ -238,19 +246,34 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                               return ListTile(
                                 dense: true,
                                 splashColor: const Color(0x663FA2FF),
-                                title: Text(
-                                  group.name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                title: Draggable(
+                                  feedback:Card(
+                                    shape:  RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    color: const Color(0xAA3FA2FF),
+                                    child: Padding(
+                                      padding: EdgeInsetsGeometry.all(10),
+                                      child: Text(group.name),
+                                    )
+                                  ),
+                                  data: group,
+                                  child: Text(
+                                    group.name,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                                 trailing: IconButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      SessionInfo.instance.userInfo.addFavorite(group);
-                                    });
+                                  onPressed: () async {
+                                    await SessionInfo.instance.userInfo.addFavorite(group);
+                                    if (mounted) {
+                                      setState(() {});
+                                    }
+                                    search();
                                   },
                                   icon: _getFavoriteIcon(group),
                                 ),
@@ -314,6 +337,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
     final List<({ScheduleObject obj, double score})> scoredData = [];
 
     if (query.isEmpty) {
+      widget.objects.sort(SessionInfo.instance.scheduleService.compareObjects);
       setState(() => objectsToShow = widget.objects);
       return;
     } else {
@@ -344,6 +368,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
   @override
   void dispose() {
     SessionInfo.instance.scheduleService.selectedObjectNotifier.removeListener(_onExternalSelection);
+    _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     _searchController.dispose();
     super.dispose();

@@ -7,6 +7,8 @@ class LessonCard extends StatelessWidget {
   final double width;
   final TextScaler scaler;
   final Widget footer;
+  final bool showAdditionalInfo;
+  final BorderRadius radius;
 
   const LessonCard({
     super.key,
@@ -15,20 +17,22 @@ class LessonCard extends StatelessWidget {
     required this.width,
     required this.scaler,
     required this.footer,
+    required this.radius,
+    this.showAdditionalInfo = true
   });
 
   @override
   Widget build(BuildContext context) {
-    final textColor = isCurrent ? Colors.white : Colors.black;
+    final textColor = (isCurrent && showAdditionalInfo) ? Colors.white : Colors.black;
     
     return SizedBox(
       width: width,
       child: Card(
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: radius),
         clipBehavior: Clip.antiAlias,
-        color: isCurrent ? const Color(0xFF9CCFFF) : Colors.transparent,
+        color: (isCurrent && showAdditionalInfo) ? const Color(0xFF9CCFFF) : Colors.transparent,
         child: InkWell(
           onTap: () {},
           splashColor: const Color.fromARGB(122, 162, 209, 255),
@@ -67,7 +71,7 @@ class LessonCard extends StatelessWidget {
                                 textScaler: scaler,
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w900,
                                   color: textColor,
                                 ),
                               ),
@@ -78,7 +82,7 @@ class LessonCard extends StatelessWidget {
                             textScaler: scaler,
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.normal,
                               color: textColor,
                             ),
                           ),

@@ -34,7 +34,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
             SessionInfo.instance.scheduleService.selectedObjectNotifier.value = object;
             isLoadingNotifier.value = false;
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
+          debugPrint('Ошибка загрузки расписания: $e');
+          debugPrintStack(stackTrace: stackTrace); 
           if (mounted) { 
             isLoadingNotifier.value = false;
             ScaffoldMessenger.of(context).showSnackBar(
@@ -180,7 +182,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
         SessionInfo.instance.scheduleService.selectedObjectNotifier.value = object;
         isLoadingNotifier.value = false;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+          debugPrint('Ошибка загрузки расписания: $e');
+          debugPrintStack(stackTrace: stackTrace); 
       if (mounted) { 
         isLoadingNotifier.value = false;
         ScaffoldMessenger.of(context).showSnackBar(

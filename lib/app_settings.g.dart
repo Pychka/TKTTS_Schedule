@@ -21,19 +21,22 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
           ? 2
           : (fields[0] as num).toInt()
       ..bottomNavAligment = fields[1] as AlignmentMini?
-      ..bottomNavStretch = fields[2] == null ? 1 : (fields[2] as num).toInt();
+      ..bottomNavStretch = fields[2] == null ? 1 : (fields[2] as num).toInt()
+      ..navItems = (fields[3] as List?)?.cast<NavItem>();
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.bottomNavContentAligment)
       ..writeByte(1)
       ..write(obj.bottomNavAligment)
       ..writeByte(2)
-      ..write(obj.bottomNavStretch);
+      ..write(obj.bottomNavStretch)
+      ..writeByte(3)
+      ..write(obj.navItems);
   }
 
   @override

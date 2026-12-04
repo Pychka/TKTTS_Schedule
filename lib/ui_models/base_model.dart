@@ -71,7 +71,10 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
       MainAxisAlignment align = MainAxisAlignment.start
     }){
     final buttonStyle = TextButton.styleFrom(
-      alignment: Alignment.centerLeft, 
+      alignment: Alignment.centerLeft,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     );
     final scaler = TextScaler.linear(1);

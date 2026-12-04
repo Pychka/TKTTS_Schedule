@@ -1,8 +1,13 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:tktts_schedule/get_size.dart';
+import 'package:tktts_schedule/models/data_base.dart';
+import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/ui_models/model_type.dart';
+import 'package:tktts_schedule/ui_models/road_map.dart';
 
 class MenuComponent extends StatefulWidget{
   final List<NavItem> navItems;
@@ -20,14 +25,23 @@ class MenuComponent extends StatefulWidget{
 }
 
 class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserver {
+  final ScrollController _scrollController = ScrollController();
+  late List<NavItem> items;
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    items = widget.navItems;
+  }
+  
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<AlignmentGeometry>(
       valueListenable: SessionInfo.instance.appSettings.bottomNavAligmentNotifier,
       builder: (context, screenAlignment, child) {
         return AnimatedAlign(
+          heightFactor: 1.0,
           alignment: screenAlignment,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
@@ -36,87 +50,305 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
       },
       child: Container(
         margin: const EdgeInsets.all(8.0),
-        child: GlassContainer(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
-                return ListenableBuilder(
-                  listenable: Listenable.merge([
-                    SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier,
-                    SessionInfo.instance.appSettings.bottomNavStretchNotifier,
-                  ]),
-                  builder: (context, child) {
-                    return AnimatedSize(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOut,
-                    child: Row(
-                        mainAxisAlignment: SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisSize: SessionInfo.instance.appSettings.bottomNavStretchNotifier.value,
-                        spacing: widget.spacing,
-                        children: List.generate(
-                          widget.navItems.length,
-                          (index) {
-                            final item = widget.navItems[index];
-                            final isSelected = _selectedIndex == index;
+        child: DragTarget(
+          onWillAcceptWithDetails: (details) {
+            final obj = details.data;
+            if(obj is ScheduleObject){
+              final type = getType(obj);
+              final alreadyExists = items.any((element) => element.obj?.id == obj.id && element.obj?.type == type);
+              
+              return !alreadyExists;
+            }
+            return false;
+          },
+          onAcceptWithDetails: (details) async {
+            final obj = details.data;
+            if(obj is ScheduleObject){
+              final item = NavItem(
+                  baseIcon: obj is Group ? Icons.group_outlined : obj is Teacher ? Icons.person_outlined : Icons.door_back_door_outlined,
+                  activeIcon: obj is Group ? Icons.grade_rounded : obj is Teacher ? Icons.person_rounded : Icons.door_back_door_rounded,
+                  obj: RoadMap(
+                    id: obj.id,
+                    type: getType(obj),
+                    showType: SessionInfo.instance.userInfo.showType,
+                    name: obj.name
+                  )
+                );
+              setState(() {
+                items.add(item);
+              });
+              await SessionInfo.instance.appSettings.addNavItem(item);
+            }
+          },
+          builder: (context, candidateData, rejectedData) {
+            final canAccept = candidateData.isNotEmpty; 
+            final isRejected = rejectedData.isNotEmpty;
+            return GlassContainer(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
+                    return ListenableBuilder(
+                      listenable: Listenable.merge([
+                        SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier,
+                        SessionInfo.instance.appSettings.bottomNavStretchNotifier,
+                      ]),
+                      builder: (context, child) {
+                        return AnimatedSize(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeInOut,
+                          child: Listener(
+                            onPointerSignal: (pointerSignal) {
+                              if (pointerSignal is PointerScrollEvent && _scrollController.hasClients) {
+                                final delta = pointerSignal.scrollDelta.dy != 0
+                                    ? pointerSignal.scrollDelta.dy
+                                    : pointerSignal.scrollDelta.dx;
 
-                            return GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _selectedIndex = index;
-                                });
-                                widget.onTap(index);
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                curve: Curves.easeInOut,
-                                width: itemWidth,
-                                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? const Color(0xB73FA2FF)
-                                      : const Color(0xEEfafcff),
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow: isSelected
-                                      ? [
-                                          const BoxShadow(
-                                            color: Color(0x20000000),
-                                            blurRadius: 8,
-                                            offset: Offset(0, 2),
-                                          )
-                                        ]
-                                      : [],
+                                final targetOffset = (_scrollController.offset + delta).clamp(
+                                  _scrollController.position.minScrollExtent,
+                                  _scrollController.position.maxScrollExtent,
+                                );
+
+                                _scrollController.jumpTo(targetOffset);
+                              }
+                            },
+                            child: SingleChildScrollView(
+                              controller: _scrollController,
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              child: Row(
+                                mainAxisAlignment: SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisSize: SessionInfo.instance.appSettings.bottomNavStretchNotifier.value,
+                                spacing: widget.spacing,
+                                children: List.generate(
+                                  items.length,
+                                  (index) {
+                                    final item = items[index];
+                                    final isSelected = _selectedIndex == index;
+
+                                    return MouseRegion(
+                                      cursor: SystemMouseCursors.click,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            _selectedIndex = index;
+                                          });
+                                          widget.onTap(index);
+                                        },
+                                        onSecondaryTapDown: item.obj != null
+                                            ? (details) => _showContextMenu(context, details.globalPosition, index)
+                                            : null,
+                                        onLongPressStart: item.obj != null
+                                            ? (details) => _showContextMenu(context, details.globalPosition, index)
+                                            : null,
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 250),
+                                          curve: Curves.easeInOut,
+                                          height: 48,
+                                          alignment: Alignment.center,
+                                          width: itemWidth,
+                                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                              width: canAccept ? 2 : 0,
+                                              color: canAccept
+                                                  ? Colors.transparent 
+                                                  : isRejected
+                                                      ? Colors.redAccent
+                                                      : Colors.transparent,
+                                            ),
+                                            color: isSelected
+                                                ? const Color(0xB73FA2FF)
+                                                : const Color(0xEEfafcff),
+                                            borderRadius: BorderRadius.circular(14),
+                                            boxShadow: isSelected
+                                                ? [
+                                                    const BoxShadow(
+                                                      color: Color(0x20000000),
+                                                      blurRadius: 8,
+                                                      offset: Offset(0, 2),
+                                                    )
+                                                  ]
+                                                : [],
+                                          ),
+                                          child: item.obj == null ? Icon(
+                                            isSelected ? item.activeIcon : item.baseIcon,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : Colors.blueGrey,
+                                            size: isSelected ? 25 : 22,
+                                            shadows: [
+                                              if(isSelected)
+                                                Shadow(
+                                                  offset: Offset(0, 1.5),
+                                                  blurRadius: 1.5,
+                                                  color: const Color(0xDC126CC0),
+                                                ),
+                                            ],
+                                          ) : Text(
+                                              item.obj!.name ?? "",
+                                              textAlign: TextAlign.center,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                height: 1.05,
+                                                color: isSelected
+                                                    ? Colors.white
+                                                    : Colors.blueGrey,
+                                                fontSize: isSelected ? 11 : 10,
+                                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                                shadows: [
+                                                  if (isSelected)
+                                                    const Shadow(
+                                                      offset: Offset(0, 1.5),
+                                                      blurRadius: 1.5,
+                                                      color: Color(0xDC126CC0),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                        ),
+                                      )
+                                    );
+                                  },
                                 ),
-                                child: Icon(
-                                  isSelected ? item.activeIcon : item.baseIcon,
-                                  color: isSelected
-                                      ? Colors.white.withValues(alpha: 0.8)
-                                      : Colors.blueGrey,
-                                  size: isSelected ? 25 : 22,
-                                  shadows: [
-                                    if(isSelected)
-                                      Shadow(
-                                        offset: Offset(0, 1.5),
-                                        blurRadius: 1.5,
-                                        color: const Color(0xDC126CC0),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      )
+                              )
+                            )
+                          )
+                        );
+                      }
                     );
                   }
-                );
-              }
-            )
-          ),
-        ),
+                )
+              ),
+            );
+          }
+        )
       ),
     );
+  }
+
+  ModelType getType(ScheduleObject obj) => obj is Group ? ModelType.group : obj is Teacher ? ModelType.teacher : ModelType.auditory;
+
+  Future<void> _showContextMenu(BuildContext context, Offset globalPosition, int index) async {
+    final item = items[index];
+    if (item.obj == null) return;
+
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+
+    final result = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromLTWH(globalPosition.dx, globalPosition.dy, 0, 0),
+        Offset.zero & overlay.size,
+      ),
+      menuPadding: EdgeInsets.zero,
+      color: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      items: [
+        PopupMenuItem<String>(
+          enabled: false,
+          padding: EdgeInsets.zero,
+          child: Builder(
+            builder: (popupContext) => GlassContainer(
+              blurSigma: 4.5,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                    child: Text(
+                      item.obj!.name ?? 'Действия',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1, color: Colors.white),
+                  _buildGlassContextItem(
+                    popupContext,
+                    'delete',
+                    'Открепить',
+                    icon: Icons.delete_outline_rounded,
+                    textColor: Colors.redAccent,
+                    isLast: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (result == 'delete' && mounted) {
+      setState(() {
+        items.removeAt(index);
+        if (_selectedIndex == index) {
+          _selectedIndex = 0;
+          widget.onTap(0);
+        } else if (_selectedIndex > index) {
+          _selectedIndex--;
+        }
+      });
+      await SessionInfo.instance.appSettings.removeNavItem(item);
+    }
+  }
+
+  Widget _buildGlassContextItem(
+    BuildContext popupContext,
+    String value,
+    String title, {
+    IconData? icon,
+    Color textColor = Colors.white,
+    bool isLast = false,
+  }) {
+    final radius = BorderRadius.vertical(
+      bottom: isLast ? const Radius.circular(15) : Radius.zero,
+    );
+
+    return InkWell(
+        onTap: () => Navigator.pop(popupContext, value),
+        borderRadius: radius,
+        splashColor: const Color.fromARGB(183, 133, 167, 199),
+        highlightColor: const Color(0xB73FA2FF),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              if (icon != null) IconTheme(
+                data: const IconThemeData(opacity: 1.0),
+                child: Icon(
+                  Icons.delete_rounded,
+                  color: textColor,
+                  size: 20,
+                ),
+              ),
+              Text(
+                title,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+    );
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _scrollController.dispose();
   }
 }

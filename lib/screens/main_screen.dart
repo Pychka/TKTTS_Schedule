@@ -50,20 +50,28 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ]
     )),
   ];
-  final List<NavItem> _navItems = const [
+  final List<NavItem> _navItems = [
     NavItem(
-      Icons.table_chart_outlined,
-      Icons.table_chart_rounded,
+      baseIcon: Icons.table_chart_outlined,
+      activeIcon: Icons.table_chart_rounded,
     ),
     NavItem(
-      Icons.person_outline,
-      Icons.person,
+      baseIcon: Icons.person_outline,
+      activeIcon: Icons.person,
     ),
     NavItem(
-      Icons.settings,
-      Icons.settings,
+      baseIcon: Icons.settings,
+      activeIcon: Icons.settings,
     ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    if(SessionInfo.instance.appSettings.navItems != null){
+      _navItems.addAll(SessionInfo.instance.appSettings.navItems!);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,9 +126,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             bottomNavigationBar:  MenuComponent(
               navItems: _navItems,
               onTap: (index) {
-                setState(() {
-                  _currentIndex = index;
-                });
+                final obj = _navItems[index];
+                if(obj.obj == null){
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                }
+                else{
+                  SessionInfo.instance.scheduleService.changeModel(obj.obj!);
+                  setState(() {
+                    _currentIndex = 0;
+                  });
+                }
               },
             ),
           ),
