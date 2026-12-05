@@ -62,10 +62,30 @@ class GroupModel extends BaseModel<Group> {
         lessonTime: drift.Value<int?>(call.time),
         lessonWeekday: drift.Value<int?>(call.weekday),
       );
+      final teacher = teachers.firstOrNull ?? Teacher(
+        id: -1, 
+        name: 'Не указан',
+        updatedAt: DateTime.now(),
+      );
+
+      final auditory = auditories.firstOrNull ?? Auditory(
+        id: -1, 
+        name: 'Не указана',
+        updatedAt: DateTime.now(),
+      );
+
       final lesson = LessonsModel(
         couple,
-        [CoupleSubgroupModel(couple, teachers.first, auditories.first, parsedGroup, couple.subgroup)],
-        call
+        [
+          CoupleSubgroupModel(
+            couple,
+            teacher,
+            auditory,
+            parsedGroup,
+            couple.subgroup
+          )
+        ],
+        call,
       );
       LessonsModel? old = parse.firstWhereOrNull((oldLesson) => 
         oldLesson.couple.date == lesson.couple.date
@@ -76,7 +96,7 @@ class GroupModel extends BaseModel<Group> {
         parse.add(lesson);
       }
       else{
-        old.subgroups.add(CoupleSubgroupModel(old.couple, teachers.first, auditories.first, parsedGroup, old.couple.subgroup + 1));
+        old.subgroups.add(CoupleSubgroupModel(old.couple, teacher, auditory, parsedGroup, old.couple.subgroup + 1));
         old.couple = old.couple.copyWith(subgroup: old.couple.subgroup + 1);
       }
     }

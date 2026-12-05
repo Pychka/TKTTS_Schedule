@@ -79,7 +79,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
 
                 await SharePlus.instance.share(
                   ShareParams(
-                    files: [XFile(file.path, mimeType: 'application/octet-stream')],
+                    files: [XFile(file.path, mimeType: 'application/tktts')],
                   ),
                 );
               }

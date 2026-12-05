@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:native_workmanager/native_workmanager.dart';
 import 'package:tktts_schedule/initFileOpenHandler.dart';
 import 'package:tktts_schedule/screens/main_screen.dart';
+import 'package:tktts_schedule/services/auto_update_app/update_service.dart';
 import 'package:tktts_schedule/services/background/android_background_sync_helper.dart';
 import 'package:tktts_schedule/services/background/sync_schedule_worker.dart';
 import 'package:tktts_schedule/services/background/windows_background_sync_helper.dart';
@@ -12,9 +13,12 @@ import 'package:tktts_schedule/services/notifications/android_notification_servi
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main(List<String> args) async {
   if (Platform.isWindows && args.contains('--background-sync')) {
@@ -53,6 +57,29 @@ void main(List<String> args) async {
   }
   runApp(const MainApp());
   initFileOpenHandler(args, scaffoldMessengerKey);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _checkForUpdates();
+  });
+}
+
+Future<void> _checkForUpdates() async {
+  try {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    String version = 'v${packageInfo.version}';
+    final result = await hasUpdate(version);
+    if (!result.success) return;
+
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
+    final shouldUpdate = await _showUpdateDialog(context, version, result.body!);
+    if (shouldUpdate != true) return;
+
+    if (!context.mounted) return;
+    await upload(context, result.body!);
+  } catch (e) {
+    debugPrint('Update check failed: $e');
+  }
 }
 
 Future<void> registerWindowsFileAssociation() async {
@@ -71,6 +98,38 @@ Future<void> registerWindowsFileAssociation() async {
   ]);
 }
 
+Future<bool?> _showUpdateDialog(BuildContext context, String currentVersion, Release result) {
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      icon: const Icon(Icons.system_update),
+      title: const Text('Доступно обновление'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text('Текущая версия: $currentVersion'),
+          Text('Новая версия: ${result.version}'),
+          const SizedBox(height: 8),
+          const Text('Обновить сейчас?'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('Позже'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('Обновить'),
+        ),
+      ],
+    ),
+  );
+}
+
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -78,6 +137,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
       title: 'Tktts Schedule',
       debugShowCheckedModeBanner: false,
