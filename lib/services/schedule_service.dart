@@ -164,6 +164,25 @@ class ScheduleService {
     }
   }
 
+  Future updateSchedule() async {
+    final target = currentModel?.object.scheduleObject;
+    if (target == null) return;
+    ScheduleObjectService? service; 
+    if (target is Group) {
+      service = groupService;
+    } else if (target is Auditory) {
+      service = auditoryService;
+    } else if (target is Teacher) {
+      service = teacherService;
+    }
+    if(service == null) return;
+    final result = await service.get(id: target.id);
+    if(result.receiptType == ReceiptType.mock) return;
+
+    _currentModel = result;
+    currentModelNotifier.value = result;
+  }
+
   void changeShow({required ShowType type}){
     if(_currentModel == null){
       return;

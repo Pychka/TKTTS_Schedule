@@ -86,18 +86,26 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                             return _buildEmptyState(value.receiptType);
                           }
                           final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
-                          return SingleChildScrollView(
-                            padding: EdgeInsets.fromLTRB(0, topPadding, 0, 74),
-                            child: ModelCard(
-                              cardWidth: cardWidth,
-                              scaler: scaler,
-                              showType: showType,
-                              maxWidth: constraints.maxWidth,
-                              days: value.object.groupedLessons,
-                              model: value.object,
-                              showShare: true,
+                          return RefreshIndicator(
+                            edgeOffset: topPadding,
+                            displacement: 20.0,
+                            onRefresh: () async {
+                              await SessionInfo.instance.scheduleService.updateSchedule();
+                            },
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.fromLTRB(0, topPadding, 0, 74),
+                              child: ModelCard(
+                                cardWidth: cardWidth,
+                                scaler: scaler,
+                                showType: showType,
+                                maxWidth: constraints.maxWidth,
+                                days: value.object.groupedLessons,
+                                model: value.object,
+                                showShare: true,
+                              )
                             )
-                        );
+                          );
                       },
                     ),
                   );

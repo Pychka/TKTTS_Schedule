@@ -7,6 +7,7 @@ class WheelPickerV2<T> extends StatefulWidget {
   final Color activeTextColor;
   final Color baseTextColor;
   final double fontSize;
+  final double textScale;
   final ValueChanged<T> onChanged;
   final String Function(T value) labelBuilder;
 
@@ -17,6 +18,7 @@ class WheelPickerV2<T> extends StatefulWidget {
     required this.onChanged,
     required this.labelBuilder,
     this.fontSize = 16,
+    this.textScale = 1.0,
     this.activeTextColor = Colors.white,
     this.baseTextColor = Colors.black,
   });
@@ -73,6 +75,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
 
   @override
   Widget build(BuildContext context) {
+    
     return SizedBox(
       width: double.infinity,
       child: ScrollConfiguration(
@@ -113,6 +116,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
                       padding: const EdgeInsets.fromLTRB(10, 5, 10, 7.5),
                       child: Text(
                         widget.labelBuilder(value),
+                        textScaler: TextScaler.linear(widget.textScale),
                         style: TextStyle(
                           fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
                           color: isSelected ? widget.activeTextColor : widget.baseTextColor,

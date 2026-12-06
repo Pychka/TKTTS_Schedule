@@ -21,6 +21,8 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
 
   @override
   Widget build(BuildContext context) {
+    final textScaler = TextScaler.linear(0.8);
+    
     return GlassContainer(
       child: Column(
         children: [
@@ -62,6 +64,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                       Padding(
                         padding: EdgeInsetsGeometry.only(bottom: 1),
                         child: WheelPickerV2<DateTime>(
+                          textScale: 0.8,
                           initialValue: date ?? model.object.groupedRawLessons.keys.first,
                           values: model.object.groupedRawLessons.keys.toList(),
                           fontSize: 20,
@@ -83,6 +86,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                         padding: EdgeInsetsGeometry.symmetric(vertical: 4),
                         child: Text(
                           'Расписание актуально с ${DateFormat('dd.MM.yyyy HH:mm').format(model.object.scheduleObject.updatedAt)}',
+                          textScaler: textScaler,
                           style: TextStyle(
                             fontSize: 17.6,
                             fontWeight: FontWeight.w900,

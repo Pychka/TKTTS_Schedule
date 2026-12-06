@@ -107,10 +107,13 @@ class DayCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: rows.mapIndexed((rowIndex, rowLessons) {
                     final row = rowIndex + 1;
+                    final double colSpacing = maxColumns > 1 
+                      ? ((cardWidth - maxColumns * lessonWidth) / (maxColumns - 1)).clamp(0.0, double.infinity) 
+                      : 0.0;
                     return IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: cardWidth % lessonWidth / (maxColumns - 1),
+                        spacing: colSpacing,
                         children: [
                           ...rowLessons.mapIndexed((colIndex, lesson) {
                             final column = colIndex + 1;
