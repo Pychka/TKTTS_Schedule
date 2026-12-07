@@ -85,7 +85,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                           if(value.object.groupedLessons.isEmpty){
                             return _buildEmptyState(value.receiptType);
                           }
-                          final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
+                          final topPadding = scaler.scale(90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0));
                           return RefreshIndicator(
                             edgeOffset: topPadding,
                             displacement: 20.0,

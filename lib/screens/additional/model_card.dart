@@ -32,8 +32,8 @@ class ModelCard extends StatelessWidget {
     double currentSize;
     
     return Wrap(
-      spacing: 24.0,
-      runSpacing: 36.0,
+      spacing: scaler.scale(26.0),
+      runSpacing: scaler.scale(22.0),
       alignment: WrapAlignment.center,
       children: List.generate(dates.length, (index) {
         currentSize = showType == ShowType.singleDay || showType == ShowType.today ? maxWidth : getSize(cardWidth * 2 + 24, max: cardWidth * 3 + 48, maxWidth, space: 24.0);

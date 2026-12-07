@@ -62,14 +62,17 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     return Text('Заглушка');
   }
 
-  TextButton getObjectFooterButton(
+  Widget getObjectFooterButton(
     ScheduleObject object,
     IconData icon,
     bool isCurrent,
     Future<dynamic> Function({required int id, bool changeSelection}) changeModel,
     {
       MainAxisAlignment align = MainAxisAlignment.start
-    }){
+    }
+  ){
+    if(object.id == -1) return SizedBox.shrink();
+
     final buttonStyle = TextButton.styleFrom(
       alignment: Alignment.centerLeft,
       shape: RoundedRectangleBorder(
@@ -78,36 +81,38 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     );
     final scaler = TextScaler.linear(1);
-    return TextButton(
-      onPressed: () {
-        changeModel(id: object.id);
-      },
-      style: buttonStyle,
-      child: Row(
-        mainAxisAlignment: align,
-        mainAxisSize: MainAxisSize.min,
-        spacing: 5,
-        children: [
-          Icon(
-            icon,
-            color: isCurrent ? Colors.white : Colors.black87
-          ),
-          Flexible(
-            child: Text(
-              object.name,
-              textAlign: TextAlign.start,
-              overflow: TextOverflow.ellipsis,
-              textScaler: scaler,
-              maxLines: 2, 
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.normal,
-                color: isCurrent ? Colors.white : Colors.black87
+    return Expanded(
+      child: TextButton(
+        onPressed: () {
+          changeModel(id: object.id);
+        },
+        style: buttonStyle,
+        child: Row(
+          mainAxisAlignment: align,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 5,
+          children: [
+            Icon(
+              icon,
+              color: isCurrent ? Colors.white : Colors.black87
+            ),
+            Flexible(
+              child: Text(
+                object.name,
+                textAlign: TextAlign.start,
+                overflow: TextOverflow.ellipsis,
+                textScaler: scaler,
+                maxLines: 2, 
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.normal,
+                  color: isCurrent ? Colors.white : Colors.black87
+                ),
               ),
             ),
-          ),
-        ],
-      )
+          ],
+        )
+      ),
     );
   }
 
@@ -205,13 +210,6 @@ Map<String, dynamic> toJson({DateTime? from, bool singleDay = false}) {
     final plain = await CryptoService().decrypt(bytes);
     final jsonMap = jsonDecode(plain) as Map<String, dynamic>;
     return BaseModel.fromCleanJson(jsonMap);
-  }
-
-  static Future<BaseModel> loadEncryptedFile(
-    File file, {
-    required String password,
-  }) async {
-    return loadEncryptedBytes(await file.readAsBytes());
   }
 }
 

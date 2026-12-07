@@ -11,12 +11,14 @@ class SearchComponentV2 extends StatefulWidget {
   final List<ScheduleObject> objects;
   final bool isExpanded;
   final ValueChanged<bool> onExpandedChanged;
+  final double textScale;
 
   const SearchComponentV2({
     super.key, 
     required this.objects,
     required this.isExpanded,
     required this.onExpandedChanged,
+    this.textScale = 1.0,
   });
 
   @override
@@ -83,10 +85,11 @@ class SearchComponentV2State extends State<SearchComponentV2> {
 
   @override
   Widget build(BuildContext context) {
-    const textStyle = TextStyle(
+    final scaler = TextScaler.linear(widget.textScale);
+    final textStyle = TextStyle(
       color: Colors.white,
       fontWeight: FontWeight.w900,
-      fontSize: 20,
+      fontSize: scaler.scale(20),
     );
     final iconButtonStyle = IconButton.styleFrom(
       backgroundColor: Color(0xFF3FA2FF),
@@ -94,7 +97,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
         borderRadius: BorderRadius.circular(15),
       ),
       highlightColor: const Color.fromARGB(255, 44, 171, 255),
-      fixedSize: Size.square(45),
+      fixedSize: Size.square(scaler.scale(45)),
       padding: const EdgeInsets.all(6),
     );
 
@@ -112,11 +115,12 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                   focusNode: _focusNode,
                   style: textStyle,
                   cursorColor: Colors.white,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Выберите из списка...',
                     hintStyle: textStyle,
                     border: InputBorder.none,
                     isDense: true,
+                    labelStyle: textStyle,
                   ),
                   onTap: () {
                     widget.onExpandedChanged(true);
@@ -131,7 +135,11 @@ class SearchComponentV2State extends State<SearchComponentV2> {
               if (widget.isExpanded)
                 ...[
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
+                    icon: Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: scaler.scale(18),
+                    ),
                     onPressed: () {
                         if (_searchController.text.isNotEmpty) {
                           setState(() {
@@ -148,7 +156,11 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                     },
                   ),
                   IconButton(
-                    icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white),
+                    icon: Icon(
+                      Icons.arrow_upward_rounded,
+                      color: Colors.white,
+                      size: scaler.scale(18),
+                    ),
                     onPressed: () {
                       setState(() {
                         widget.onExpandedChanged(false);
@@ -204,10 +216,10 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                               ),
                             ),
                             const Divider(height: 1, color: Colors.white),
-                            _buildGlassMenuItem(popupContext, ShowType.all, "Полностью"),
-                            _buildGlassMenuItem(popupContext, ShowType.fromToday, "С текущего дня"),
-                            _buildGlassMenuItem(popupContext, ShowType.today, "Текущий день"),
-                            _buildGlassMenuItem(popupContext, ShowType.singleDay, "Отдельные дни", isLast: true),
+                            _buildGlassMenuItem(popupContext, ShowType.all, "Полностью", scaler),
+                            _buildGlassMenuItem(popupContext, ShowType.fromToday, "С текущего дня", scaler),
+                            _buildGlassMenuItem(popupContext, ShowType.today, "Текущий день", scaler),
+                            _buildGlassMenuItem(popupContext, ShowType.singleDay, "Отдельные дни", scaler, isLast: true),
                           ],
                         ),
                       ),
@@ -228,25 +240,25 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                 children: [
                   const Divider(height: 1, color: Colors.white54),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 260),
+                    constraints: BoxConstraints(maxHeight: scaler.scale(260)),
                     child: objectsToShow.isEmpty
-                        ? const Padding(
+                        ? Padding(
                             padding: EdgeInsets.all(16.0),
                             child: Text(
                               'Ничего не найдено',
-                              style: TextStyle(color: Colors.white, fontSize: 16),
+                              style: TextStyle(color: Colors.white, fontSize: scaler.scale(16)),
                             ),
                           )
                         : ListView.builder(
                             shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            padding: EdgeInsets.symmetric(vertical: scaler.scale(4)),
                             itemCount: objectsToShow.length,
                             itemBuilder: (context, index) {
                               final group = objectsToShow[index];
                               return ListTile(
                                 dense: true,
                                 splashColor: const Color(0x663FA2FF),
-                                title: Draggable(
+                                title: LongPressDraggable(
                                   feedback:Card(
                                     shape:  RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(15),
@@ -254,12 +266,16 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                                     color: const Color(0xAA3FA2FF),
                                     child: Padding(
                                       padding: EdgeInsetsGeometry.all(10),
-                                      child: Text(group.name),
+                                      child: Text(
+                                        group.name,
+                                        textScaler: scaler,
+                                      ),
                                     )
                                   ),
                                   data: group,
                                   child: Text(
                                     group.name,
+                                    textScaler: scaler,
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -268,6 +284,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                                   ),
                                 ),
                                 trailing: IconButton(
+                                  iconSize: scaler.scale(18),
                                   onPressed: () async {
                                     await SessionInfo.instance.userInfo.addFavorite(group);
                                     if (mounted) {
@@ -308,10 +325,10 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       );
   }
 
-  Widget  _buildGlassMenuItem(BuildContext popupContext, ShowType value, String title, { bool isLast = false, }) {
+  Widget  _buildGlassMenuItem(BuildContext popupContext, ShowType value, String title, TextScaler scaler, { bool isLast = false, }) {
     final isSelected = SessionInfo.instance.scheduleService.showType == value;
     final radius = isLast
-      ? const BorderRadius.vertical(bottom: Radius.circular(20))
+      ? BorderRadius.vertical(bottom: Radius.circular(scaler.scale(20)))
       : BorderRadius.zero;
 
     return InkWell(
@@ -320,9 +337,10 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       child: Container(
         width: double.infinity,
         color:  isSelected ? Color(0xB73FA2FF) : Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: scaler.scale(16), vertical: scaler.scale(12)),
         child: Text(
           title,
+          textScaler: scaler,
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,

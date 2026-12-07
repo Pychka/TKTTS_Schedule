@@ -111,22 +111,18 @@ class TeacherModel extends BaseModel<Teacher> {
                     color: isCurrent ? Colors.white70 : Colors.black87
                   ),
                 ),
-              Expanded(
-                child: getObjectFooterButton(
-                  subgroup.group,
-                  Icons.group_rounded,
-                  isCurrent,
-                  SessionInfo.instance.scheduleService.changeModelToGroup
-                ),
+              getObjectFooterButton(
+                subgroup.group,
+                Icons.group_rounded,
+                isCurrent,
+                SessionInfo.instance.scheduleService.changeModelToGroup
               ),
-              Expanded(
-                child: getObjectFooterButton(
-                  subgroup.auditorie,
-                  Icons.door_back_door_rounded,
-                  isCurrent,
-                  SessionInfo.instance.scheduleService.changeModelToAuditory,
-                  align: MainAxisAlignment.end
-                ),
+              getObjectFooterButton(
+                subgroup.auditorie,
+                Icons.door_back_door_rounded,
+                isCurrent,
+                SessionInfo.instance.scheduleService.changeModelToAuditory,
+                align: MainAxisAlignment.end
               ),
           ],
         )

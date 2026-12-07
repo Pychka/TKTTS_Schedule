@@ -2,7 +2,9 @@ package com.example.tktts_schedule
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.RoundedCorner
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -27,13 +29,43 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         methodChannel?.setMethodCallHandler { call, result ->
-            if (call.method == "getInitialFile") {
-                result.success(initialFileBytes)
-                initialFileBytes = null
-            } else {
-                result.notImplemented()
+            when (call.method) {
+                "getInitialFile" -> {
+                    result.success(initialFileBytes)
+                    initialFileBytes = null
+                }
+                "getBottomRadius" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        val density = resources.displayMetrics.density
+                        val existingInsets = window.decorView.rootWindowInsets
+                        
+                        if (existingInsets != null) {
+                            val bottomLeft = existingInsets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
+                            val bottomRight = existingInsets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
+                            result.success(mapOf(
+                                "bottomLeft" to (bottomLeft / density).toDouble(),
+                                "bottomRight" to (bottomRight / density).toDouble()
+                            ))
+                        } else {
+                            window.decorView.setOnApplyWindowInsetsListener { view, insets ->
+                                view.setOnApplyWindowInsetsListener(null)
+                                val bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
+                                val bottomRight = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
+                                result.success(mapOf(
+                                    "bottomLeft" to (bottomLeft / density).toDouble(),
+                                    "bottomRight" to (bottomRight / density).toDouble()
+                                ))
+                                insets
+                            }
+                        }
+                    } else {
+                        result.success(null)
+                    }
+                }
+                else -> result.notImplemented()
             }
         }
     }

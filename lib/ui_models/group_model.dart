@@ -138,22 +138,18 @@ class GroupModel extends BaseModel<Group> {
                     color: isCurrent ? Colors.white70 : Colors.black87
                   ),
                 ),
-              Expanded(
-                child: getObjectFooterButton(
-                  subgroup.teacher,
-                  Icons.person_rounded,
-                  isCurrent,
-                  SessionInfo.instance.scheduleService.changeModelToTeacher
-                ),
+              getObjectFooterButton(
+                subgroup.teacher,
+                Icons.person_rounded,
+                isCurrent,
+                SessionInfo.instance.scheduleService.changeModelToTeacher
               ),
-              Expanded(
-                child: getObjectFooterButton(
-                  subgroup.auditorie,
-                  Icons.door_back_door_rounded,
-                  isCurrent,
-                  SessionInfo.instance.scheduleService.changeModelToAuditory,
-                  align: MainAxisAlignment.end
-                ),
+              getObjectFooterButton(
+                subgroup.auditorie,
+                Icons.door_back_door_rounded,
+                isCurrent,
+                SessionInfo.instance.scheduleService.changeModelToAuditory,
+                align: MainAxisAlignment.end
               ),
             ],
           )

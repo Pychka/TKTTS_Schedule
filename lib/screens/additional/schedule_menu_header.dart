@@ -27,6 +27,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
       child: Column(
         children: [
           SearchComponentV2(
+            textScale: 0.95,
             isExpanded: _isSearchExpanded,
             onExpandedChanged: (expanded) {
               setState(() {

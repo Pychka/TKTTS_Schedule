@@ -116,21 +116,17 @@ class AuditoryModel extends BaseModel<Auditory> {
                     color: isCurrent ? Colors.white70 : Colors.black87
                   ),
                 ),
-            Expanded(
-              child: getObjectFooterButton(
-                subgroup.teacher,
-                Icons.person_rounded,
-                isCurrent,
-                SessionInfo.instance.scheduleService.changeModelToTeacher
-              ),
+            getObjectFooterButton(
+              subgroup.teacher,
+              Icons.person_rounded,
+              isCurrent,
+              SessionInfo.instance.scheduleService.changeModelToTeacher
             ),
-            Expanded(
-              child: getObjectFooterButton(
-                subgroup.group, Icons.group_rounded,
-                isCurrent,
-                SessionInfo.instance.scheduleService.changeModelToGroup,
-                align: MainAxisAlignment.end
-              ),
+            getObjectFooterButton(
+              subgroup.group, Icons.group_rounded,
+              isCurrent,
+              SessionInfo.instance.scheduleService.changeModelToGroup,
+              align: MainAxisAlignment.end
             ),
           ],
         )
