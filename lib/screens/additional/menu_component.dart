@@ -1,7 +1,5 @@
-import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:tktts_schedule/get_screen_radii.dart';
 import 'package:tktts_schedule/get_size.dart';
 import 'package:tktts_schedule/models/data_base.dart';
@@ -9,16 +7,21 @@ import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/storage_service.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
 
 class MenuComponent extends StatefulWidget{
   final List<NavItem> navItems;
+  final int selectedIndex;
   final ValueChanged<int> onTap;
+  final ValueChanged<int> onReTap;
   final double spacing;
   const MenuComponent({
     required this.navItems,
+    required this.selectedIndex,
     required this.onTap,
+    required this.onReTap,
     this.spacing = 5,
     super.key
   });
@@ -28,11 +31,15 @@ class MenuComponent extends StatefulWidget{
 }
 
 class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserver {
+  MainAxisAlignment? _lastAlignment;
+  MainAxisSize? _lastStretch;
   BorderRadius _menuBorderRadius = const BorderRadius.all(Radius.circular(15));
   BorderRadius _buttonBorderRadius = const BorderRadius.all(Radius.circular(11));
   final ScrollController _scrollController = ScrollController();
   final TextScaler textScaler = TextScaler.linear(1.0);
+  double itemWidth = 50;
   late List<NavItem> items;
+  final GlobalKey _rowKey = GlobalKey();
   int _selectedIndex = 0;
 
   @override
@@ -41,7 +48,20 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initRadius();
     });
-    items = widget.navItems;
+    items = List.from(widget.navItems);
+  }
+  
+  @override
+  void didUpdateWidget(covariant MenuComponent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      setState(() {
+        _selectedIndex = widget.selectedIndex;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollToSelected();
+      });
+    }
   }
   
   @override
@@ -75,7 +95,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
             if(obj is ScheduleObject){
               final item = NavItem(
                   baseIcon: obj is Group ? Icons.group_outlined : obj is Teacher ? Icons.person_outlined : Icons.door_back_door_outlined,
-                  activeIcon: obj is Group ? Icons.grade_rounded : obj is Teacher ? Icons.person_rounded : Icons.door_back_door_rounded,
+                  activeIcon: obj is Group ? Icons.group_rounded : obj is Teacher ? Icons.person_rounded : Icons.door_back_door_rounded,
                   obj: RoadMap(
                     id: obj.id,
                     type: getType(obj),
@@ -83,10 +103,19 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                     name: obj.name
                   )
                 );
-              setState(() {
-                items.add(item);
-              });
-              await SessionInfo.instance.appSettings.addNavItem(item);
+              int insertIndex = items.length;
+              final renderBox = _rowKey.currentContext?.findRenderObject() as RenderBox?;
+
+              if (renderBox != null && items.isNotEmpty) {
+                final localPosition = renderBox.globalToLocal(details.offset);
+                final slotWidth = itemWidth + widget.spacing;
+                insertIndex = (localPosition.dx / slotWidth)
+                    .round()
+                    .clamp(items.length >= 3 ? 3 : 0, items.length);
+              }
+              SessionInfo.instance.appSettings.navItems ??= [];
+              SessionInfo.instance.appSettings.navItems!.insert(insertIndex - 3, item);
+              await StorageService.instance.saveAppSettings(SessionInfo.instance.appSettings);
             }
           },
           builder: (context, candidateData, rejectedData) {
@@ -96,7 +125,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
               borderRadius: _menuBorderRadius,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
+                  itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
                   return AnimatedSize(
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeInOut,
@@ -122,115 +151,145 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                         physics: const BouncingScrollPhysics(),
                         child: ListenableBuilder(
                           listenable: Listenable.merge([
-                            SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier,
                             SessionInfo.instance.appSettings.bottomNavStretchNotifier,
+                            SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier,
                           ]),
                           builder: (context, child) {
                             final stretch = SessionInfo.instance.appSettings.bottomNavStretchNotifier.value;
-                            return ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minWidth: stretch == MainAxisSize.max ? constraints.maxWidth : 0,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisSize: SessionInfo.instance.appSettings.bottomNavStretchNotifier.value,
-                                spacing: widget.spacing,
-                                children: List.generate(
-                                  items.length,
-                                  (index) {
-                                    final item = items[index];
-                                    final isSelected = _selectedIndex == index;
+                            final aligment = SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value;
+                            final availableWidth = (constraints.maxWidth - 8.0).clamp(0.0, double.infinity);
+                            final contentWidth = items.length * itemWidth + (items.length - 1) * widget.spacing;
 
-                                    return MouseRegion(
-                                      cursor: SystemMouseCursors.click,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          if(_selectedIndex == index) return;
+                            final targetWidth = stretch == MainAxisSize.max
+                                ? (availableWidth > contentWidth ? availableWidth : contentWidth)
+                                : contentWidth;
 
-                                          setState(() {
-                                            _selectedIndex = index;
-                                          });
-                                          widget.onTap(index);
-                                        },
-                                        onSecondaryTapDown: item.obj != null
-                                            ? (details) => _showContextMenu(context, details.globalPosition, index)
-                                            : null,
-                                        onLongPressStart: item.obj != null
-                                            ? (details) => _showContextMenu(context, details.globalPosition, index)
-                                            : null,
-                                        child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 250),
-                                          curve: Curves.easeInOut,
-                                          height: textScaler.scale(48),
-                                          alignment: Alignment.center,
-                                          width: itemWidth,
-                                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(
-                                              width: canAccept ? 2 : 0,
-                                              color: canAccept
-                                                  ? Colors.transparent 
-                                                  : isRejected
-                                                      ? Colors.redAccent
-                                                      : Colors.transparent,
-                                            ),
-                                            color: isSelected
-                                                ? const Color(0xB73FA2FF)
-                                                : const Color(0xEEfafcff),
-                                            borderRadius: _buttonBorderRadius,
-                                            boxShadow: isSelected
-                                                ? [
-                                                    const BoxShadow(
-                                                      color: Color(0x20000000),
-                                                      blurRadius: 8,
-                                                      offset: Offset(0, 2),
-                                                    )
-                                                  ]
-                                                : [],
+                            final isLayoutChanged = (_lastAlignment != null && _lastAlignment != aligment) ||
+                                                    (_lastStretch != null && _lastStretch != stretch);
+                            _lastAlignment = aligment;
+                            _lastStretch = stretch;
+                            return SizedBox (
+                              width: targetWidth,
+                              child: Stack(
+                                children: [
+                                  AnimatedPositioned(
+                                    duration: isLayoutChanged ? Duration.zero : const Duration(milliseconds: 400),
+                                    curve: Curves.easeOutCubic,
+                                    left: _calculatePillLeft(availableWidth),
+                                    top: 0,
+                                    bottom: 0,
+                                    width: itemWidth,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: const Color.fromARGB(220, 40, 146, 245),
+                                        borderRadius: _buttonBorderRadius,
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x20000000),
+                                            blurRadius: 8,
+                                            offset: Offset(0, 2),
+                                            blurStyle: BlurStyle.outer,
                                           ),
-                                          child: item.obj == null ? Icon(
-                                            isSelected ? item.activeIcon : item.baseIcon,
-                                            color: isSelected
-                                                ? Colors.white
-                                                : Colors.blueGrey,
-                                            size: textScaler.scale(isSelected ? 25 : 22),
-                                            shadows: [
-                                              if(isSelected)
-                                                Shadow(
-                                                  offset: Offset(0, 1.5),
-                                                  blurRadius: 1.5,
-                                                  color: const Color(0xDC126CC0),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    key: _rowKey,
+                                    mainAxisAlignment: aligment,
+                                    mainAxisSize: stretch,
+                                    spacing: widget.spacing,
+                                    children: List.generate(
+                                      items.length,
+                                      (index) {
+                                        final item = items[index];
+                                        final isSelected = _selectedIndex == index;
+                                        final text = item.obj?.name ?? item.title;
+                                        return MouseRegion(
+                                          cursor: SystemMouseCursors.click,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              if(_selectedIndex == index){
+                                                widget.onReTap(index);
+                                                return;
+                                              }
+
+                                              setState(() {
+                                                _selectedIndex = index;
+                                              });
+                                              _scrollToSelected();
+                                              widget.onTap(index);
+                                            },
+                                            onSecondaryTapDown: item.obj != null
+                                                ? (details) => _showContextMenu(context, details.globalPosition, index)
+                                                : null,
+                                            onLongPressStart: item.obj != null
+                                                ? (details) => _showContextMenu(context, details.globalPosition, index)
+                                                : null,
+                                            child: AnimatedContainer(
+                                              duration: const Duration(milliseconds: 400),
+                                              curve: Curves.easeInOut,
+                                              height: textScaler.scale(48),
+                                              alignment: Alignment.center,
+                                              width: itemWidth,
+                                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                  width: canAccept ? 2 : 0,
+                                                  color: canAccept
+                                                      ? Colors.transparent 
+                                                      : isRejected
+                                                          ? Colors.redAccent
+                                                          : Colors.transparent,
                                                 ),
-                                            ],
-                                          ) : Text(
-                                              item.obj!.name ?? "",
-                                              textAlign: TextAlign.center,
-                                              maxLines: 2,
-                                              textScaler: textScaler,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                height: 1.05,
-                                                color: isSelected
-                                                    ? Colors.white
-                                                    : Colors.blueGrey,
-                                                fontSize: isSelected ? 11 : 10,
-                                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                                shadows: [
-                                                  if (isSelected)
-                                                    const Shadow(
-                                                      offset: Offset(0, 1.5),
-                                                      blurRadius: 1.5,
-                                                      color: Color(0xDC126CC0),
-                                                    ),
-                                                ],
+                                                color:const Color(0x00fafcff),
+                                                borderRadius: _buttonBorderRadius,
                                               ),
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    isSelected ? item.activeIcon : item.baseIcon,
+                                                    color: isSelected
+                                                        ? const Color(0xFFFFFFFF)
+                                                        : const Color(0xFF576780),
+                                                    size: textScaler.scale(isSelected ? 25 : 22),
+                                                    shadows: [
+                                                      if(isSelected)
+                                                        Shadow(
+                                                          offset: Offset(0, 1.5),
+                                                          blurRadius: 1.5,
+                                                          color: const Color(0xDC126CC0),
+                                                        ),
+                                                    ],
+                                                    semanticLabel: item.tooltip
+                                                  ),
+                                                  if(text != null)
+                                                    Text(
+                                                      text,
+                                                      textAlign: TextAlign.center,
+                                                      maxLines: 1,
+                                                      textScaler: textScaler,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        height: 1.0,
+                                                        color: isSelected
+                                                            ? const Color(0xFFFFFFFF)
+                                                            : const Color(0xFF576780),
+                                                        fontSize: isSelected ? 11 : 10,
+                                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                                      ),
+                                                    ),  
+                                                ],
+                                              )
                                             ),
-                                        ),
-                                      )
-                                    );
-                                  },
-                                ),
+                                          )
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
                               )
                             );
                           }
@@ -245,6 +304,23 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
         )
       ),
     );
+  }
+
+  double _calculatePillLeft(double containerWidth) {
+    final contentWidth = items.length * itemWidth + (items.length - 1) * widget.spacing;
+    final stretch = SessionInfo.instance.appSettings.bottomNavStretchNotifier.value;
+    final freeSpace = (stretch == MainAxisSize.max && containerWidth > contentWidth)
+        ? containerWidth - contentWidth
+        : 0.0;
+
+    final alignment = SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value;
+    final baseOffset = switch (alignment) {
+      MainAxisAlignment.center => freeSpace / 2,
+      MainAxisAlignment.end => freeSpace,
+      _ => 0.0, // MainAxisAlignment.start
+    };
+
+    return baseOffset + _selectedIndex * (itemWidth + widget.spacing);
   }
 
   ModelType getType(ScheduleObject obj) => obj is Group ? ModelType.group : obj is Teacher ? ModelType.teacher : ModelType.auditory;
@@ -369,23 +445,40 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     _scrollController.dispose();
   }
 
+  void _scrollToSelected() {
+    if (!_scrollController.hasClients || itemWidth <= 0) return;
+
+    final viewportWidth = _scrollController.position.viewportDimension;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final targetOffset = (_selectedIndex * (itemWidth + widget.spacing) + 4.0 + (itemWidth / 2)) - (viewportWidth / 2);
+    final clampedOffset = targetOffset.clamp(0.0, maxScroll);
+
+    _scrollController.animateTo(
+      clampedOffset,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   void _initRadius() {
     final res = getScreenRadii();
     if (res == null) return;
     final menuBaseRadius = 15.0;
     final buttonBaseRadius = menuBaseRadius - 4.0;
+    final topLeft = ((res['topLeft'] as double?) ?? 15.0) - 8.0;
+    final topRight = ((res['topRight'] as double?) ?? 15.0) - 8.0;
     final bottomLeft = ((res['bottomLeft'] as double?) ?? 15.0) - 8.0;
     final bottomRight = ((res['bottomRight'] as double?) ?? 15.0) - 8.0;
     setState(() {
       _menuBorderRadius = BorderRadius.only(
-        topLeft: Radius.circular(menuBaseRadius),
-        topRight: Radius.circular(menuBaseRadius),
+        topLeft: Radius.circular(topLeft >= 0.0 ? topLeft : menuBaseRadius),
+        topRight: Radius.circular(topRight >= 0.0 ? topRight : menuBaseRadius),
         bottomLeft: Radius.circular(bottomLeft >= 0.0 ? bottomLeft : menuBaseRadius),
         bottomRight: Radius.circular(bottomRight >= 0.0 ? bottomRight : menuBaseRadius),
       );
       _buttonBorderRadius = BorderRadius.only(
-        topLeft: Radius.circular(buttonBaseRadius),
-        topRight: Radius.circular(buttonBaseRadius),
+        topLeft: Radius.circular(topLeft - 4.0 >= 0.0 ? topLeft - 4.0 : menuBaseRadius),
+        topRight: Radius.circular(topRight - 4.0 >= 0.0 ? topRight - 4.0 : menuBaseRadius),
         bottomLeft: Radius.circular(bottomLeft - 4.0 >= 0.0 ? bottomLeft - 4.0 : buttonBaseRadius),
         bottomRight: Radius.circular(bottomRight - 4.0 >= 0.0 ? bottomRight - 4.0 : buttonBaseRadius),
       );

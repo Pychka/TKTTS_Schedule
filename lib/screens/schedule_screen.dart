@@ -8,7 +8,11 @@ import 'package:tktts_schedule/ui_models/receipt_type.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 
 class ScheduleScreen extends StatefulWidget{
-  const ScheduleScreen({super.key});
+  final ScrollController? scrollController;
+  const ScheduleScreen({
+    super.key,
+    required this.scrollController
+  });
 
   @override
   State<StatefulWidget> createState() => _ScheduleScreenState();
@@ -69,16 +73,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                     SessionInfo.instance.scheduleService.currentModelNotifier,
                     SessionInfo.instance.scheduleService.selectedDateNotifier,
                     SessionInfo.instance.scheduleService.showTypeNotifier,
+                    SessionInfo.instance.scheduleService.isUpdatingNotifier,
                     isLoadingNotifier,
                   ]),
                   builder:(context, child) {
                     final value = SessionInfo.instance.scheduleService.currentModelNotifier.value;
                     final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
                     final isLoading = isLoadingNotifier.value;
+                    final isUpdating = SessionInfo.instance.scheduleService.isUpdatingNotifier.value;
 
                     return Align(
                       alignment: AlignmentGeometry.topCenter,
-                      child: (value == null || isLoading) ? _getWidget()
+                      child: (value == null || isLoading || isUpdating) ? _getWidget(isUpdating)
                         : ListenableBuilder(
                         listenable: value.object,
                         builder: (context, child) {
@@ -93,6 +99,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                               await SessionInfo.instance.scheduleService.updateSchedule();
                             },
                             child: SingleChildScrollView(
+                              controller: widget.scrollController,
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: EdgeInsets.fromLTRB(0, topPadding, 0, 74),
                               child: ModelCard(
@@ -148,14 +155,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                 },
               ),
             ),
+            
           ],
         );
       })
     );
   }
 
-  Widget _getWidget(){
-    if (isLoadingNotifier.value) {
+  Widget _getWidget(bool isUpdating){
+    if (isLoadingNotifier.value || isUpdating) {
       return const Center(child: CircularProgressIndicator());
     }
     return const Center(child: Text('Выберите объект'));

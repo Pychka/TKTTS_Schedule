@@ -32,7 +32,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                   child: Card(
                     color: const Color(0xFFE5F1FD),
                     child: Padding(
-                      padding:  EdgeInsetsGeometry.symmetric(horizontal: 12, vertical: 8),
+                      padding:  EdgeInsetsGeometry.symmetric(horizontal: 0, vertical: 8),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,

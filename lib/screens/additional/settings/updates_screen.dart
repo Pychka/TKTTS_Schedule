@@ -12,6 +12,7 @@ class UpdatesScreen extends StatefulWidget{
 
 class _UpdatesScreenState extends State<UpdatesScreen> with WidgetsBindingObserver {
   int currentValue = SessionInfo.instance.userInfo.syncIntervalMinutes;
+  final padding = EdgeInsets.symmetric(horizontal: 10);
 
   final textStyle = TextStyle(
     fontSize: 16,
@@ -20,35 +21,35 @@ class _UpdatesScreenState extends State<UpdatesScreen> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 10,
-        children: [
-          Text(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: padding,
+          child: Text(
             'Автообновление:',
             style: textStyle,
           ),
-          Expanded(
-            child: WheelPickerV2(
-              initialValue: SessionInfo.instance.userInfo.syncIntervalMinutes,
-              fontSize: 18,
-              values: List.generate(22, (i) => 15 + i * 5),
-              onChanged: (val) async {
-                currentValue = val;
-                await SessionInfo.instance.userInfo.syncIntervalMinutesValue(val);
-                await StorageService.instance.saveUserInfo(SessionInfo.instance.userInfo);
-              },
-              labelBuilder: (val) {
-                int hours = val ~/ 60;
-                int minutes = val % 60;
-                return '${hours > 0 ? '$hours ч. ' : ''}${minutes > 0 ? '$minutes мин.' : ''}'; 
-              } 
-            ),
+        ),
+        Expanded(
+          child: WheelPickerV2(
+            borderRadius: 15 - 5,
+            initialValue: SessionInfo.instance.userInfo.syncIntervalMinutes,
+            fontSize: 18,
+            values: List.generate(22, (i) => 15 + i * 5),
+            onChanged: (val) async {
+              currentValue = val;
+              await SessionInfo.instance.userInfo.syncIntervalMinutesValue(val);
+              await StorageService.instance.saveUserInfo(SessionInfo.instance.userInfo);
+            },
+            labelBuilder: (val) {
+              int hours = val ~/ 60;
+              int minutes = val % 60;
+              return '${hours > 0 ? '$hours ч. ' : ''}${minutes > 0 ? '$minutes мин.' : ''}'; 
+            } 
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

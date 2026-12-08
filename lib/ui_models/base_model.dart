@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:tktts_schedule/ui_models/group_model.dart';
+import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/teacher_model.dart';
 import 'package:tktts_schedule/ui_models/auditory_model.dart';
 import 'package:collection/collection.dart';
@@ -25,10 +26,17 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     notifyListeners(); 
   }
 
-  String get modelType {
+  String get modelTypeString {
     if (scheduleObject is Group) return 'group';
     if (scheduleObject is Teacher) return 'teacher';
     if (scheduleObject is Auditory) return 'auditory';
+    throw UnsupportedError('Неизвестный тип ScheduleObject: ${scheduleObject.runtimeType}');
+  }
+
+  ModelType get modelType {
+    if (scheduleObject is Group) return ModelType.group;
+    if (scheduleObject is Teacher) return ModelType.teacher;
+    if (scheduleObject is Auditory) return ModelType.auditory;
     throw UnsupportedError('Неизвестный тип ScheduleObject: ${scheduleObject.runtimeType}');
   }
 
@@ -66,6 +74,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     ScheduleObject object,
     IconData icon,
     bool isCurrent,
+    String semanticLabelIcon,
     Future<dynamic> Function({required int id, bool changeSelection}) changeModel,
     {
       MainAxisAlignment align = MainAxisAlignment.start
@@ -94,7 +103,8 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
           children: [
             Icon(
               icon,
-              color: isCurrent ? Colors.white : Colors.black87
+              color: isCurrent ? Colors.white : Colors.black87,
+              semanticLabel: semanticLabelIcon,
             ),
             Flexible(
               child: Text(
@@ -187,7 +197,7 @@ Map<String, dynamic> toJson({DateTime? from, bool singleDay = false}) {
 
     return {
       'version': 1,
-      'type': modelType,
+      'type': modelTypeString,
       'scheduleObject': (scheduleObject as dynamic).toJson(),
       'lessons': filteredLessons.map((l) => l.toJson()).toList(),
     };

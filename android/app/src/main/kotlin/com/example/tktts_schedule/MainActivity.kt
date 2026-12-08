@@ -39,28 +39,18 @@ class MainActivity : FlutterActivity() {
                 }
                 "getBottomRadius" -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        val insets = window.decorView.rootWindowInsets
                         val density = resources.displayMetrics.density
-                        val existingInsets = window.decorView.rootWindowInsets
-                        
-                        if (existingInsets != null) {
-                            val bottomLeft = existingInsets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
-                            val bottomRight = existingInsets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
-                            result.success(mapOf(
-                                "bottomLeft" to (bottomLeft / density).toDouble(),
-                                "bottomRight" to (bottomRight / density).toDouble()
-                            ))
-                        } else {
-                            window.decorView.setOnApplyWindowInsetsListener { view, insets ->
-                                view.setOnApplyWindowInsetsListener(null)
-                                val bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
-                                val bottomRight = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
-                                result.success(mapOf(
-                                    "bottomLeft" to (bottomLeft / density).toDouble(),
-                                    "bottomRight" to (bottomRight / density).toDouble()
-                                ))
-                                insets
-                            }
-                        }
+                        val topLeft = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0
+                        val topRight = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0
+                        val bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
+                        val bottomRight = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
+                        result.success(mapOf(
+                            "bottomLeft" to (bottomLeft / density).toDouble(),
+                            "bottomRight" to (bottomRight / density).toDouble(),
+                            "topLeft" to (topLeft / density).toDouble(),
+                            "topRight" to (topRight / density).toDouble()
+                        ))
                     } else {
                         result.success(null)
                     }

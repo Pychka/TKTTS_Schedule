@@ -61,7 +61,6 @@ class AppSettings {
 
   set bottomNavStretchValue(MainAxisSize value){
     bottomNavStretch = value.index;
-    debugPrint(value.toString());
     bottomNavStretchNotifier.value = value;
     unawaited(StorageService.instance.saveAppSettings(this));
   }

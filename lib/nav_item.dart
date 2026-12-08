@@ -12,9 +12,13 @@ class NavItem {
   final IconData activeIcon;
   @HiveField(2)
   final RoadMap? obj;
+  final String? tooltip;
+  final String? title;
   NavItem({
     required this.baseIcon,
     required this.activeIcon,
-    this.obj
+    this.obj,
+    this.tooltip,
+    this.title
   });
 }

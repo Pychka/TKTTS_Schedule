@@ -43,6 +43,14 @@ class SearchComponentV2State extends State<SearchComponentV2> {
     query = SessionInfo.instance.scheduleService.selectedObjectNotifier.value?.name ?? "";
     _searchController.text = query;
     SessionInfo.instance.scheduleService.selectedObjectNotifier.addListener(_onExternalSelection);
+    SessionInfo.instance.scheduleService.currentModelNotifier.addListener(_onModelChanged);
+  }
+
+  void _onModelChanged() {
+    final newModel = SessionInfo.instance.scheduleService.currentModelNotifier.value;
+    setState(() {
+      _searchController.text = newModel?.object.scheduleObject.name ?? '';
+    });
   }
 
   void _onFocusChange() {
@@ -89,25 +97,26 @@ class SearchComponentV2State extends State<SearchComponentV2> {
     final textStyle = TextStyle(
       color: Colors.white,
       fontWeight: FontWeight.w900,
-      fontSize: scaler.scale(20),
+      fontSize: scaler.scale(18),
     );
     final iconButtonStyle = IconButton.styleFrom(
       backgroundColor: Color(0xFF3FA2FF),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(15 - 6.0),
       ),
       highlightColor: const Color.fromARGB(255, 44, 171, 255),
-      fixedSize: Size.square(scaler.scale(45)),
+      fixedSize: Size.square(45),
       padding: const EdgeInsets.all(6),
     );
+    final secondIconButtonStyle = iconButtonStyle.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+          padding: EdgeInsets.all(scaler.scale(5)),
           child: Row(
-            spacing: 5,
+            spacing: scaler.scale(5),
             children: [
               Expanded(
                 child: TextField(
@@ -116,6 +125,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                   style: textStyle,
                   cursorColor: Colors.white,
                   decoration: InputDecoration(
+                    contentPadding: EdgeInsets.only(left: scaler.scale(10)),
                     hintText: 'Выберите из списка...',
                     hintStyle: textStyle,
                     border: InputBorder.none,
@@ -134,33 +144,31 @@ class SearchComponentV2State extends State<SearchComponentV2> {
               ),
               if (widget.isExpanded)
                 ...[
-                  IconButton(
-                    icon: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: scaler.scale(18),
+                  if(_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: scaler.scale(24),
+                      ),
+                      tooltip: 'Очистить поиск',
+                      style: secondIconButtonStyle,
+                      onPressed: () {
+                        setState(() {
+                          _searchController.clear();
+                          query = _searchController.text;
+                        });
+                        search();
+                      },
                     ),
-                    onPressed: () {
-                        if (_searchController.text.isNotEmpty) {
-                          setState(() {
-                            _searchController.clear();
-                            query = _searchController.text;
-                          });
-                        } else {
-                          widget.onExpandedChanged(false);
-                          setState(() {
-                            _focusNode.unfocus();
-                          });
-                        }
-                      search();
-                    },
-                  ),
                   IconButton(
                     icon: Icon(
                       Icons.arrow_upward_rounded,
                       color: Colors.white,
-                      size: scaler.scale(18),
+                      size: scaler.scale(24),
                     ),
+                    tooltip: 'Свернуть результаты поиска',
+                    style: secondIconButtonStyle,
                     onPressed: () {
                       setState(() {
                         widget.onExpandedChanged(false);
@@ -168,65 +176,66 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                       });
                     },
                   ),
-                ],
-              ValueListenableBuilder(
-                valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
-                builder:(context, value, child){
-                  if(value == null) return SizedBox.shrink();
-                  return shareButton(context);
-                }
-              ),
-              Theme(
-                data: Theme.of(context).copyWith(
-                  splashColor: const Color.fromARGB(183, 133, 167, 199),
-                  highlightColor: const Color(0xB73FA2FF),
-                ),
-                child: PopupMenuButton<ShowType>(
-                  icon: const Icon(Icons.filter_list, color: Colors.white, size: 32),
-                  tooltip: 'Тип отображения',
-                  style: iconButtonStyle,
-                  menuPadding: EdgeInsets.zero,
-                  color: Colors.transparent,
-                  clipBehavior: Clip.antiAlias,
-                  elevation: 0, 
-                  initialValue:  SessionInfo.instance.scheduleService.showType,
-                  onSelected: (ShowType type) {
-                    setState(() {
-                      SessionInfo.instance.scheduleService.showType = type;
-                    });
-                  },
-                  itemBuilder: (BuildContext popupContext) => [
-                    PopupMenuItem<ShowType>(
-                      enabled: false,
-                      padding: EdgeInsets.zero,
-                      child: GlassContainer(
-                        blurSigma: 4.5,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                              child: Text(
-                                'Тип отображения',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                ),
+                ] else ...[
+                    ValueListenableBuilder(
+                      valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
+                      builder:(context, value, child){
+                        if(value == null) return SizedBox.shrink();
+                        return shareButton(context, style: secondIconButtonStyle);
+                      }
+                    ),
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        splashColor: const Color.fromARGB(183, 133, 167, 199),
+                        highlightColor: const Color(0xB73FA2FF),
+                      ),
+                      child: PopupMenuButton<ShowType>(
+                        icon: Icon(Icons.filter_list, color: Colors.white, size: scaler.scale(32)),
+                        tooltip: 'Тип отображения',
+                        style: iconButtonStyle,
+                        menuPadding: EdgeInsets.zero,
+                        color: Colors.transparent,
+                        clipBehavior: Clip.antiAlias,
+                        elevation: 0, 
+                        initialValue:  SessionInfo.instance.scheduleService.showType,
+                        onSelected: (ShowType type) {
+                          setState(() {
+                            SessionInfo.instance.scheduleService.showType = type;
+                          });
+                        },
+                        itemBuilder: (BuildContext popupContext) => [
+                          PopupMenuItem<ShowType>(
+                            enabled: false,
+                            padding: EdgeInsets.zero,
+                            child: GlassContainer(
+                              blurSigma: 4.5,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                                    child: Text(
+                                      'Тип отображения',
+                                      style: TextStyle(
+                                        fontSize: scaler.scale(18),
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  const Divider(height: 1, color: Color.fromARGB(255, 3, 3, 3)),
+                                  _buildGlassMenuItem(popupContext, ShowType.all, "Полностью", scaler),
+                                  _buildGlassMenuItem(popupContext, ShowType.fromToday, "С текущего дня", scaler),
+                                  _buildGlassMenuItem(popupContext, ShowType.today, "Текущий день", scaler),
+                                  _buildGlassMenuItem(popupContext, ShowType.singleDay, "Отдельные дни", scaler, isLast: true),
+                                ],
                               ),
                             ),
-                            const Divider(height: 1, color: Colors.white),
-                            _buildGlassMenuItem(popupContext, ShowType.all, "Полностью", scaler),
-                            _buildGlassMenuItem(popupContext, ShowType.fromToday, "С текущего дня", scaler),
-                            _buildGlassMenuItem(popupContext, ShowType.today, "Текущий день", scaler),
-                            _buildGlassMenuItem(popupContext, ShowType.singleDay, "Отдельные дни", scaler, isLast: true),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              )
+                          ),
+                        ],
+                      )
+                    )
+                ],
             ],
           ),
         ),
@@ -259,8 +268,8 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                                 dense: true,
                                 splashColor: const Color(0x663FA2FF),
                                 title: LongPressDraggable(
-                                  feedback:Card(
-                                    shape:  RoundedRectangleBorder(
+                                  feedback: Card(
+                                    shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(15),
                                     ),
                                     color: const Color(0xAA3FA2FF),
@@ -292,6 +301,10 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                                     }
                                     search();
                                   },
+                                  style: IconButton.styleFrom(
+                                    iconSize: scaler.scale(24)
+                                  ),
+                                  tooltip: 'Добавить в избранное',
                                   icon: _getFavoriteIcon(group),
                                 ),
                                 onTap: () async {
@@ -343,7 +356,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
           textScaler: scaler,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: scaler.scale(16),
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
           ),
         ),
@@ -386,6 +399,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
   @override
   void dispose() {
     SessionInfo.instance.scheduleService.selectedObjectNotifier.removeListener(_onExternalSelection);
+    SessionInfo.instance.scheduleService.currentModelNotifier.removeListener(_onModelChanged);
     _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     _searchController.dispose();

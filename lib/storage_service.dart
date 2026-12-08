@@ -50,9 +50,13 @@ class StorageService {
 
   Future saveUserInfo(UserInfo userInfo) async => await _save(userInfo, _userKey);
 
+  Future clearUserInfo() async => await _clear(_userKey);
+
   Future<AppSettings?> getAppSettings() async => await _get(_appSettingsKey);
 
   Future saveAppSettings(AppSettings appSettings) async => await _save(appSettings, _appSettingsKey);
+
+  Future clearAppSettings() async => await _clear(_appSettingsKey);
 
   Future<T?> _get<T>(String key) async{
     final box = await _getBox();
@@ -64,8 +68,8 @@ class StorageService {
     box.put(key, data);
   }
 
-  Future clearProgress() async {
+  Future _clear(String key) async {
     final box = await _getBox();
-    box.delete(_userKey);
+    box.delete(key);
   }
 }

@@ -7,11 +7,12 @@ IconButton shareButton(
   {
     DateTime? from,
     bool singleDay = false,
-    Color backgroundColor = const Color(0xFF78BFFF),
-    Color fontColor = const Color(0xFFFFFFFF),
-    Color highlightColor = const Color(0xFF2CABFF)
+    Color? backgroundColor,
+    Color? fontColor = const Color(0xFFFFFFFF),
+    Color? highlightColor = const Color(0xFF2CABFF),
+    ButtonStyle? style
   }){
-  final iconButtonStyle = IconButton.styleFrom(
+  style ??= IconButton.styleFrom(
     backgroundColor: backgroundColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(15),
@@ -22,7 +23,8 @@ IconButton shareButton(
   );
 
   return IconButton(
-    style: iconButtonStyle,
+    style: style,
+    tooltip: 'Поделится расписанием',
     onPressed: () {
       showDialog(
         context: context,

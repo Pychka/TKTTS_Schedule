@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:tktts_schedule/get_screen_radii.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/screens/additional/search_component_v2.dart';
 import 'package:tktts_schedule/screens/additional/wheel_picker_v2.dart';
@@ -18,16 +19,23 @@ class ScheduleMenuHeader extends StatefulWidget{
 
 class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBindingObserver {
   bool _isSearchExpanded = false;
+  BorderRadius? radius;
+
+  @override void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      radius = _getRadius();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final textScaler = TextScaler.linear(0.8);
     
     return GlassContainer(
+      borderRadius: radius,
       child: Column(
         children: [
           SearchComponentV2(
-            textScale: 0.95,
             isExpanded: _isSearchExpanded,
             onExpandedChanged: (expanded) {
               setState(() {
@@ -65,6 +73,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                       Padding(
                         padding: EdgeInsetsGeometry.only(bottom: 1),
                         child: WheelPickerV2<DateTime>(
+                          borderRadius: radius?.bottomLeft.x ?? 13 - 1,
                           textScale: 0.8,
                           initialValue: date ?? model.object.groupedRawLessons.keys.first,
                           values: model.object.groupedRawLessons.keys.toList(),
@@ -87,9 +96,8 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                         padding: EdgeInsetsGeometry.symmetric(vertical: 4),
                         child: Text(
                           'Расписание актуально с ${DateFormat('dd.MM.yyyy HH:mm').format(model.object.scheduleObject.updatedAt)}',
-                          textScaler: textScaler,
                           style: TextStyle(
-                            fontSize: 17.6,
+                            fontSize: 15,
                             fontWeight: FontWeight.w900,
                             color: Color(0xFFFFFFFF)
                           ),
@@ -103,6 +111,23 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
           ),
         ],
       )
+    );
+  }
+
+  
+  BorderRadius? _getRadius(){
+    final res = getScreenRadii();
+    if (res == null) return null;
+    final menuBaseRadius = 15.0 - 8.0;
+    final topLeft = ((res['topLeft'] as double?) ?? 15.0) - 8.0;
+    final topRight = ((res['topRight'] as double?) ?? 15.0) - 8.0;
+    final bottomLeft = ((res['bottomLeft'] as double?) ?? 15.0) - 8.0;
+    final bottomRight = ((res['bottomRight'] as double?) ?? 15.0) - 8.0;
+    return BorderRadius.only(
+      topLeft: Radius.circular(topLeft >= 0.0 ? topLeft : menuBaseRadius),
+      topRight: Radius.circular(topRight >= 0.0 ? topRight : menuBaseRadius),
+      bottomLeft: Radius.circular(bottomLeft >= 0.0 ? bottomLeft : menuBaseRadius),
+      bottomRight: Radius.circular(bottomRight >= 0.0 ? bottomRight : menuBaseRadius),
     );
   }
 }

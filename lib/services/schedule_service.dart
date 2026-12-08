@@ -37,6 +37,7 @@ class ScheduleService {
   late ValueNotifier<ScheduleObject?> selectedObjectNotifier;
   late ValueNotifier<ShowType> showTypeNotifier;
   late ValueNotifier<DateTime?> selectedDateNotifier;
+  final ValueNotifier<bool> isUpdatingNotifier = ValueNotifier<bool>(false);
 
   DateTime? _selectedDate;
   ShowType _showType = ShowType.all;
@@ -165,9 +166,12 @@ class ScheduleService {
   }
 
   Future updateSchedule() async {
+    if (isUpdatingNotifier.value) return;
+
     final target = currentModel?.object.scheduleObject;
     if (target == null) return;
-    ScheduleObjectService? service; 
+
+    ScheduleObjectService? service;
     if (target is Group) {
       service = groupService;
     } else if (target is Auditory) {
@@ -175,12 +179,17 @@ class ScheduleService {
     } else if (target is Teacher) {
       service = teacherService;
     }
-    if(service == null) return;
-    final result = await service.get(id: target.id);
-    if(result.receiptType == ReceiptType.mock) return;
+    if (service == null) return;
 
-    _currentModel = result;
-    currentModelNotifier.value = result;
+    isUpdatingNotifier.value = true;
+    try {
+      final result = await service.get(id: target.id);
+      if (result.receiptType == ReceiptType.mock) return;
+
+      currentModel = result;
+    } finally {
+      isUpdatingNotifier.value = false;
+    }
   }
 
   void changeShow({required ShowType type}){
@@ -230,6 +239,9 @@ class ScheduleService {
               id: lesson.couple.id,
               title: 'Отменили ${DateFormat('dd.MM').format(lesson.couple.date)} ${lesson.call.timeStart} - ${lesson.call.timeEnd} $prefix ${model.object.scheduleObject.name}',
               body: lesson.couple.subject,
+              targetId: model.object.scheduleObject.id,
+              targetType: model.object.modelType,
+              targetDate: lesson.couple.date
             );
           }
           for(LessonsModel lesson in model.changes.$2){
@@ -237,6 +249,9 @@ class ScheduleService {
               id: lesson.couple.id,
               title: 'Добавили ${DateFormat('dd.MM').format(lesson.couple.date)} ${lesson.call.timeStart} - ${lesson.call.timeEnd} $prefix ${model.object.scheduleObject.name}',
               body: lesson.couple.subject,
+              targetId: model.object.scheduleObject.id,
+              targetType: model.object.modelType,
+              targetDate: lesson.couple.date
             );
           }
         }
@@ -245,6 +260,8 @@ class ScheduleService {
             id: model.object.scheduleObject.id + 10_000 * k,
             title: 'Обновление в расписании $prefix ${model.object.scheduleObject.name}',
             body: 'Удалено: ${model.changes.$1.length}\nДобавлено: ${model.changes.$2.length}',
+              targetId: model.object.scheduleObject.id,
+              targetType: model.object.modelType
           );
         }
       }

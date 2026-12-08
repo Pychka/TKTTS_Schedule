@@ -12,6 +12,7 @@ class ImportScheduleScreen extends StatefulWidget{
 
 class _ImportScheduleScreenState extends State<ImportScheduleScreen> with WidgetsBindingObserver {
   MainAxisAlignment currentValue = SessionInfo.instance.appSettings.bottomNavContentAligmentValue;
+  final padding = EdgeInsets.symmetric(horizontal: 10);
 
   final textStyle = TextStyle(
     fontSize: 16,
@@ -21,7 +22,7 @@ class _ImportScheduleScreenState extends State<ImportScheduleScreen> with Widget
   final iconButtonStyle = IconButton.styleFrom(
     backgroundColor: Color(0xFF3FA2FF),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(5),
     ),
     foregroundColor: Colors.white,
     highlightColor: const Color.fromARGB(255, 44, 171, 255),
@@ -31,27 +32,30 @@ class _ImportScheduleScreenState extends State<ImportScheduleScreen> with Widget
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 5,
-        children: [
-          Text(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 5,
+      children: [
+        Padding(
+          padding: padding,
+          child: Text(
             'Импорт расписания (*.tktts):',
             style: textStyle,
           ),
-          ElevatedButton.icon(
+        ),
+        Padding(
+          padding: padding,
+          child: ElevatedButton.icon(
             style: iconButtonStyle,
             onPressed: () async {
               await import();
             },
             icon: Icon(Icons.file_open_rounded),
             label: Text('Импорт'),
-          )
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 

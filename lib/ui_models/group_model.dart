@@ -142,12 +142,14 @@ class GroupModel extends BaseModel<Group> {
                 subgroup.teacher,
                 Icons.person_rounded,
                 isCurrent,
+                'Преподаватель',
                 SessionInfo.instance.scheduleService.changeModelToTeacher
               ),
               getObjectFooterButton(
                 subgroup.auditorie,
                 Icons.door_back_door_rounded,
                 isCurrent,
+                'Аудитория',
                 SessionInfo.instance.scheduleService.changeModelToAuditory,
                 align: MainAxisAlignment.end
               ),

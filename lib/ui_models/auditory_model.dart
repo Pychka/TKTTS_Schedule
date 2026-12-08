@@ -60,9 +60,14 @@ class AuditoryModel extends BaseModel<Auditory> {
         lessonTime:    drift.Value<int?>(call.time),
         lessonWeekday: drift.Value<int?>(call.weekday),
       );
+      final teacher = teachers.firstOrNull ?? Teacher(
+        id: -1, 
+        name: 'Не указан',
+        updatedAt: DateTime.now(),
+      );
       final lesson = LessonsModel(
         couple,
-        [CoupleSubgroupModel(couple, teachers.first, parsedAuditory, parsedGroup, couple.subgroup)],
+        [CoupleSubgroupModel(couple, teacher, parsedAuditory, parsedGroup, couple.subgroup)],
         call
       );
       LessonsModel? old = parse.firstWhereOrNull((oldLesson) => 
@@ -74,7 +79,7 @@ class AuditoryModel extends BaseModel<Auditory> {
         parse.add(lesson);
       }
       else{
-        old.subgroups.add(CoupleSubgroupModel(old.couple, teachers.first, parsedAuditory, parsedGroup, old.couple.subgroup + 1));
+        old.subgroups.add(CoupleSubgroupModel(old.couple, teacher, parsedAuditory, parsedGroup, old.couple.subgroup + 1));
         old.couple = old.couple.copyWith(subgroup: old.couple.subgroup + 1);
       }
     }
@@ -120,11 +125,13 @@ class AuditoryModel extends BaseModel<Auditory> {
               subgroup.teacher,
               Icons.person_rounded,
               isCurrent,
-              SessionInfo.instance.scheduleService.changeModelToTeacher
+              'Преподаватель',
+              SessionInfo.instance.scheduleService.changeModelToTeacher,
             ),
             getObjectFooterButton(
               subgroup.group, Icons.group_rounded,
               isCurrent,
+              'Группа',
               SessionInfo.instance.scheduleService.changeModelToGroup,
               align: MainAxisAlignment.end
             ),
