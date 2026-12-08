@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:tktts_schedule/app_settings.dart';
+import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/services/schedule_service.dart';
 import 'package:tktts_schedule/storage_service.dart';
 import 'package:tktts_schedule/user_info.dart';
@@ -13,6 +14,12 @@ class SessionInfo extends ChangeNotifier{
 
   static final SessionInfo instance = SessionInfo._internal();
 
+  void insert(NavItem item, int index){
+    final navItems = appSettings.navItems ??= [];
+    final navIndex = index.clamp(0, navItems.length);
+    navItems.insert(navIndex, item);
+    notifyListeners();
+  }
 
   Future init() async {
     userInfo = await StorageService.instance.getUserInfo() ?? UserInfo();

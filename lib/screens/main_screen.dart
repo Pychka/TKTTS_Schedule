@@ -185,7 +185,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   ? [..._navItems, ...extraItems] 
                   : _navItems;
                 return MenuComponent(
-                  key: ValueKey(currentNavItems.length),
                   navItems: currentNavItems,
                   selectedIndex: _selectedNavIndex,
                   onTap: (index) {
