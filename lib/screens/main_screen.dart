@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/screens/additional/menu_component.dart';
@@ -12,6 +13,8 @@ import 'package:tktts_schedule/screens/import_schedule_screen.dart';
 import 'package:tktts_schedule/screens/profile_screen.dart';
 import 'package:tktts_schedule/screens/schedule_screen.dart';
 import 'package:tktts_schedule/screens/settings_screen.dart';
+import 'package:tktts_schedule/services/auto_update_app/release.dart';
+import 'package:tktts_schedule/services/auto_update_app/update_service.dart';
 import 'package:tktts_schedule/services/notifications/android_notification_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
@@ -96,6 +99,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         _handleNotificationPayload(initialPayload);
       }
     });
+    _checkForUpdates();
   }
 
   Future<void> _handleNotificationPayload(String payload) async {
@@ -265,6 +269,60 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       return true;
     }
     return false;
+  }
+
+  
+  Future<void> _checkForUpdates() async {
+    try {
+      PackageInfo packageInfo = await PackageInfo.fromPlatform();
+      String version = 'v${packageInfo.version}';
+      final result = await hasUpdate(version);
+      debugPrint('$result');
+      if (!result.success) return;
+
+      debugPrint('$mounted');
+      if (!mounted) return;
+
+      final shouldUpdate = await _showUpdateDialog(version, result.body!);
+      if (shouldUpdate != true) return;
+
+      if (!mounted) return;
+      await upload(context, result.body!);
+    } catch (e) {
+      debugPrint('Update check failed: $e');
+    }
+  }
+
+  Future<bool?> _showUpdateDialog(String currentVersion, Release result) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.system_update),
+        title: const Text('Доступно обновление'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text('Текущая версия: $currentVersion'),
+            Text('Новая версия: ${result.version}'),
+            const SizedBox(height: 8),
+            const Text('Обновить сейчас?'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Позже'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Обновить'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

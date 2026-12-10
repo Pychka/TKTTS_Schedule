@@ -5,25 +5,29 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:tktts_schedule/services/auto_update_app/asset.dart';
+import 'package:tktts_schedule/services/auto_update_app/github_release.dart';
+import 'package:tktts_schedule/services/auto_update_app/release.dart';
 
 Future<Result<Release>> hasUpdate(String version) async {
   final client = http.Client();
+  debugPrint('Start');
   try {
     final response = await client.get(
       Uri.parse('https://api.github.com/repos/Pychka/TKTTS_Schedule/releases/latest'),
       headers: {'User-Agent': 'TKTTS_Schedule'},
     );
 
-    final json = GitHub.fromJson(
+    final json = GitHubRelease.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
     );
-
     if (json.tagName == version) return Result(success: false);
 
     final apk = json.assets.cast<Asset?>().firstWhere(
           (a) => a?.contentType == 'application/vnd.android.package-archive',
           orElse: () => null,
         );
+    debugPrint('$apk');
 
     if (apk == null) return Result(success: false);
 
@@ -34,14 +38,19 @@ Future<Result<Release>> hasUpdate(String version) async {
         version: json.tagName
       )
     );
-  } on SocketException catch (_) {
+  } on SocketException catch (e) {
+    debugPrint(e.message);
     return Result<Release>(success: false);
-  } on HttpException catch (_) {
+  } on HttpException catch (e) {
+    debugPrint(e.message);
     return Result<Release>(success: false);
-  } catch (e) {
+  } catch (e, o) {
+    debugPrint(e.toString());
+    debugPrintStack(stackTrace: o);
     return Result<Release>(success: false);
   } finally {
     client.close();
+    debugPrint('End');
   }
 }
 
@@ -163,50 +172,4 @@ Future<bool> ensureInstallPermission() async {
 
   await openAppSettings();
   return false;
-}
-
-class Release{
-  final String downloadUrl;
-  final String version;
-
-  Release({
-    required this.downloadUrl,
-    required this.version
-  });
-}
-
-class Result<T>{
-  final T? body;
-  final bool success;
-
-  Result({
-    required this.success,
-    this.body
-  });
-}
-
-class GitHub {
-  final String tagName;
-  final List<Asset> assets;
-
-  GitHub({required this.tagName, required this.assets});
-
-  factory GitHub.fromJson(Map<String, dynamic> json) => GitHub(
-        tagName: json['tag_name'] as String? ?? '',
-        assets: (json['assets'] as List<dynamic>? ?? const [])
-            .map((e) => Asset.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
-}
-
-class Asset {
-  final String contentType;
-  final String browserDownloadUrl;
-
-  Asset({required this.contentType, required this.browserDownloadUrl});
-
-  factory Asset.fromJson(Map<String, dynamic> json) => Asset(
-        contentType: json['content_type'] as String? ?? '',
-        browserDownloadUrl: json['browser_download_url'] as String? ?? '',
-      );
 }
