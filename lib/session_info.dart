@@ -21,6 +21,16 @@ class SessionInfo extends ChangeNotifier{
     notifyListeners();
   }
 
+  void moveNavItem(int oldIndex, int newIndex) {
+    final list = appSettings.navItems;
+    if (list == null) return;
+    if (oldIndex < 0 || oldIndex >= list.length) return;
+    if (newIndex < 0 || newIndex >= list.length) return;
+
+    final item = list.removeAt(oldIndex);
+    list.insert(newIndex, item);
+  }
+
   Future init() async {
     userInfo = await StorageService.instance.getUserInfo() ?? UserInfo();
     appSettings = await StorageService.instance.getAppSettings() ?? AppSettings();

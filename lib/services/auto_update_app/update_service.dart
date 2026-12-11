@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -11,7 +12,6 @@ import 'package:tktts_schedule/services/auto_update_app/release.dart';
 
 Future<Result<Release>> hasUpdate(String version) async {
   final client = http.Client();
-  debugPrint('Start');
   try {
     final response = await client.get(
       Uri.parse('https://api.github.com/repos/Pychka/TKTTS_Schedule/releases/latest'),
@@ -21,20 +21,19 @@ Future<Result<Release>> hasUpdate(String version) async {
     final json = GitHubRelease.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
     );
-    if (json.tagName == version) return Result(success: false);
+    if (isActualOrHighest(version, json.tagName.substring(1))) return Result(success: false);
 
-    final apk = json.assets.cast<Asset?>().firstWhere(
-          (a) => a?.contentType == 'application/vnd.android.package-archive',
+    final file = json.assets.cast<Asset?>().firstWhere(
+          (a) => a?.contentType == (Platform.isAndroid ? 'application/vnd.android.package-archive' : Platform.isWindows ? 'application/x-compressed' : null),
           orElse: () => null,
         );
-    debugPrint('$apk');
-
-    if (apk == null) return Result(success: false);
+    
+    if (file == null) return Result(success: false);
 
     return Result(
       success: true,
       body: Release(
-        downloadUrl: apk.browserDownloadUrl,
+        downloadUrl: file.browserDownloadUrl,
         version: json.tagName
       )
     );
@@ -50,22 +49,28 @@ Future<Result<Release>> hasUpdate(String version) async {
     return Result<Release>(success: false);
   } finally {
     client.close();
-    debugPrint('End');
   }
 }
 
+bool isActualOrHighest(String a, String b){
+  List<int> aLst = a.split('.').map((x) => int.parse(x)).toList();
+  List<int> bLst = b.split('.').map((x) => int.parse(x)).toList();
+  if(aLst.length != bLst.length) return false;
+  return aLst[0] >= bLst[0] && aLst[1] >= bLst[1] && aLst[2] >= bLst[2] ;
+}
+
 Future<File> _targetFile() async {
-  final Directory dir;
+  final String path;
   if (Platform.isAndroid) {
-    dir = (await getExternalStorageDirectory()) ??
-          await getApplicationDocumentsDirectory();
+    path = p.join(((await getExternalStorageDirectory()) ??
+          await getApplicationDocumentsDirectory()).path, 'TKTTS_Schedule.apk');
   } else if (Platform.isWindows) {
-    dir = await getDownloadsDirectory() ??
-          await getApplicationDocumentsDirectory();
+    path = p.join((await getDownloadsDirectory() ??
+          await getApplicationDocumentsDirectory()).path, 'TKTTS_Schedule.rar');
   } else {
-    dir = await getApplicationDocumentsDirectory();
+    path = p.join((await getApplicationDocumentsDirectory()).path, 'TKTTS_Schedule.rar');
   }
-  return File('${dir.path}/TKTTS_Schedule.apk');
+  return File(path.toString());
 }
 
 Future<Result<String>> upload(BuildContext context,Release release) async {
@@ -138,7 +143,13 @@ Future<Result<String>> upload(BuildContext context,Release release) async {
         return Result<String>(success: false, body: 'Нет разрешения на установку');
       }
     } else if (Platform.isWindows) {
-      await Process.start(file.path, [], mode: ProcessStartMode.detached);
+      debugPrint(file.path);
+      await Process.start(
+        'explorer.exe',
+        [file.path],
+        mode: ProcessStartMode.detached,
+      );
+      exit(0);
     }
 
     return Result<String>(

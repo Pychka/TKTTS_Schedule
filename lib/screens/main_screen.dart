@@ -260,7 +260,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   bool _scrollScheduleToTop() {
     if (!_scheduleScrollController.hasClients) return false;
     if (_scheduleScrollController.offset > 20) {
-      debugPrint((_scheduleScrollController.offset ~/ 4).toString());
       _scheduleScrollController.animateTo(
         0,
         duration: Duration(milliseconds: max(200, _scheduleScrollController.offset ~/ 4)),
@@ -275,12 +274,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Future<void> _checkForUpdates() async {
     try {
       PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      String version = 'v${packageInfo.version}';
+      String version = packageInfo.version;
       final result = await hasUpdate(version);
-      debugPrint('$result');
       if (!result.success) return;
 
-      debugPrint('$mounted');
       if (!mounted) return;
 
       final shouldUpdate = await _showUpdateDialog(version, result.body!);

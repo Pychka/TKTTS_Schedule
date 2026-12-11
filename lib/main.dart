@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:native_workmanager/native_workmanager.dart';
 import 'package:tktts_schedule/initFileOpenHandler.dart';
 import 'package:tktts_schedule/screens/main_screen.dart';
-import 'package:tktts_schedule/services/auto_update_app/update_service.dart';
 import 'package:tktts_schedule/services/background/android_background_sync_helper.dart';
 import 'package:tktts_schedule/services/background/sync_schedule_worker.dart';
 import 'package:tktts_schedule/services/background/windows_background_sync_helper.dart';
@@ -13,7 +12,6 @@ import 'package:tktts_schedule/services/notifications/android_notification_servi
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -83,7 +81,7 @@ class MainApp extends StatelessWidget {
     return MaterialApp(
       navigatorKey: navigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      title: 'Tktts Schedule',
+      title: 'ТКТТС Расписание',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
